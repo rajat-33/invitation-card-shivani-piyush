@@ -14,98 +14,119 @@ type Countdown = {
   seconds: number;
 };
 
-function ScratchDate() {
+function ScratchDate({
+  revealed,
+  onReveal,
+}: {
+  revealed: boolean;
+  onReveal: () => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const movesRef = useRef(0);
-  const [revealed, setRevealed] = useState(false);
+  const isDrawingRef = useRef(false);
+  const lastPointRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d");
-    if (!canvas || !context) return;
+    if (!canvas) return;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) return;
 
-    const bounds = canvas.getBoundingClientRect();
-    const ratio = window.devicePixelRatio || 1;
-    canvas.width = bounds.width * ratio;
-    canvas.height = bounds.height * ratio;
-    context.scale(ratio, ratio);
-    const foil = context.createLinearGradient(
-      0,
-      0,
-      bounds.width,
-      bounds.height,
-    );
-    foil.addColorStop(0, "#eee5d5");
-    foil.addColorStop(0.18, "#c8b695");
-    foil.addColorStop(0.38, "#e7dbc5");
-    foil.addColorStop(0.62, "#b7a27f");
-    foil.addColorStop(0.82, "#e8ddc9");
-    foil.addColorStop(1, "#c5b18f");
-    context.fillStyle = foil;
-    context.fillRect(0, 0, bounds.width, bounds.height);
+    function paintFoil(
+      target: HTMLCanvasElement,
+      drawingContext: CanvasRenderingContext2D,
+    ) {
+      const bounds = target.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
 
-    context.strokeStyle = "rgba(255, 250, 239, .17)";
-    context.lineWidth = 1;
-    for (let stripeX = 0; stripeX < bounds.width; stripeX += 6) {
-      context.beginPath();
-      context.moveTo(stripeX, 0);
-      context.lineTo(stripeX, bounds.height);
-      context.stroke();
+      const ratio = window.devicePixelRatio || 1;
+      target.width = Math.round(bounds.width * ratio);
+      target.height = Math.round(bounds.height * ratio);
+      drawingContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      const foil = drawingContext.createLinearGradient(
+        0,
+        0,
+        bounds.width,
+        bounds.height,
+      );
+      foil.addColorStop(0, "#f87171");
+      foil.addColorStop(0.18, "#dc2626");
+      foil.addColorStop(0.38, "#ef4444");
+      foil.addColorStop(0.62, "#b91c1c");
+      foil.addColorStop(0.82, "#ef4444");
+      foil.addColorStop(1, "#dc2626");
+      drawingContext.fillStyle = foil;
+      drawingContext.fillRect(0, 0, bounds.width, bounds.height);
+
+      drawingContext.strokeStyle = "rgba(255, 250, 239, .17)";
+      drawingContext.lineWidth = 1;
+      for (let stripeX = 0; stripeX < bounds.width; stripeX += 6) {
+        drawingContext.beginPath();
+        drawingContext.moveTo(stripeX, 0);
+        drawingContext.lineTo(stripeX, bounds.height);
+        drawingContext.stroke();
+      }
+
+      for (let sparkle = 0; sparkle < 52; sparkle += 1) {
+        const x = (((sparkle * 73) % 997) / 997) * bounds.width;
+        const y = (((sparkle * 137) % 991) / 991) * bounds.height;
+        const radius = sparkle % 5 === 0 ? 1.5 : 0.7;
+        drawingContext.beginPath();
+        drawingContext.arc(x, y, radius, 0, Math.PI * 2);
+        drawingContext.fillStyle =
+          sparkle % 2 === 0
+            ? "rgba(255, 252, 238, .52)"
+            : "rgba(104, 82, 53, .18)";
+        drawingContext.fill();
+      }
+
+      drawingContext.strokeStyle = "rgba(255, 250, 239, .64)";
+      drawingContext.lineWidth = 1;
+      drawingContext.strokeRect(9, 9, bounds.width - 18, bounds.height - 18);
+      drawingContext.fillStyle = "rgba(255, 250, 239, .94)";
+      drawingContext.font = "600 12px Arial";
+      drawingContext.textAlign = "center";
+      drawingContext.shadowColor = "rgba(79, 59, 36, .35)";
+      drawingContext.shadowBlur = 3;
+      drawingContext.fillText(
+        "✧  SCRATCH TO REVEAL  ✧",
+        bounds.width / 2,
+        bounds.height / 2 - 2,
+      );
+      drawingContext.font = "12px Arial";
+      drawingContext.fillStyle = "rgba(255, 250, 239, .78)";
+      drawingContext.globalCompositeOperation = "destination-out";
     }
 
-    for (let sparkle = 0; sparkle < 52; sparkle += 1) {
-      const x = (((sparkle * 73) % 997) / 997) * bounds.width;
-      const y = (((sparkle * 137) % 991) / 991) * bounds.height;
-      const radius = sparkle % 5 === 0 ? 1.5 : 0.7;
-      context.beginPath();
-      context.arc(x, y, radius, 0, Math.PI * 2);
-      context.fillStyle =
-        sparkle % 2 === 0
-          ? "rgba(255, 252, 238, .52)"
-          : "rgba(104, 82, 53, .18)";
-      context.fill();
-    }
-
-    context.strokeStyle = "rgba(255, 250, 239, .64)";
-    context.lineWidth = 1;
-    context.strokeRect(9, 9, bounds.width - 18, bounds.height - 18);
-    context.fillStyle = "rgba(255, 250, 239, .94)";
-    context.font = "600 10px Arial";
-    context.textAlign = "center";
-    context.shadowColor = "rgba(79, 59, 36, .35)";
-    context.shadowBlur = 3;
-    context.fillText(
-      "✧  SCRATCH TO REVEAL  ✧",
-      bounds.width / 2,
-      bounds.height / 2 - 2,
-    );
-    context.font = "9px Arial";
-    context.fillStyle = "rgba(255, 250, 239, .78)";
-    context.fillText(
-      "rub gently to uncover",
-      bounds.width / 2,
-      bounds.height / 2 + 15,
-    );
-    context.globalCompositeOperation = "destination-out";
+    paintFoil(canvas, context);
+    const resizeObserver = new ResizeObserver(() => paintFoil(canvas, context));
+    resizeObserver.observe(canvas);
+    return () => resizeObserver.disconnect();
   }, []);
 
   function scratch(event: PointerEvent<HTMLCanvasElement>) {
-    if (revealed || (event.buttons !== 1 && event.type === "pointermove"))
-      return;
+    if (revealed || !isDrawingRef.current) return;
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
     const bounds = canvas.getBoundingClientRect();
-    const ratio = window.devicePixelRatio || 1;
+    const point = {
+      x: event.clientX - bounds.left,
+      y: event.clientY - bounds.top,
+    };
+
     context.beginPath();
-    context.arc(
-      (event.clientX - bounds.left) * ratio,
-      (event.clientY - bounds.top) * ratio,
-      9 * ratio,
-      0,
-      Math.PI * 2,
+    context.lineWidth = 24;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.moveTo(
+      lastPointRef.current?.x ?? point.x,
+      lastPointRef.current?.y ?? point.y,
     );
-    context.fill();
+    context.lineTo(point.x, point.y);
+    context.stroke();
+    lastPointRef.current = point;
 
     movesRef.current += 1;
     if (movesRef.current % 7 !== 0) return;
@@ -114,16 +135,20 @@ function ScratchDate() {
     for (let alpha = 3; alpha < pixels.length; alpha += 4) {
       if (pixels[alpha] < 80) transparent += 1;
     }
-    if (transparent / (pixels.length / 4) > 0.42) setRevealed(true);
+    if (transparent / (pixels.length / 4) > 0.42) onReveal();
   }
 
   return (
-    <div className="mx-auto mt-7 w-full max-w-sm">
-      <div className="scratch-card relative flex min-h-[126px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#c7ad8b] bg-[#fff8ef] px-5 py-4 text-center shadow-inner">
-        <p className="text-[10px] uppercase tracking-[0.3em] text-[#8e7563]">
-          The wedding date
-        </p>
-        <p className="mt-2 font-script text-3xl text-[#5d473e]">
+    <div className="mx-auto w-full max-w-sm">
+      <div
+        className={`scratch-card relative mx-auto flex min-h-[126px] flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#FFE3E3] px-5 py-2 text-center shadow-inner ${
+          revealed ? "is-revealed border-0" : "border border-[#c7ad8b]"
+        }`}
+      >
+        <p
+          className="mt-2 text-2xl font-bold text-[#610000]"
+          style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
+        >
           25 January 2027
         </p>
         {!revealed && (
@@ -133,17 +158,27 @@ function ScratchDate() {
             className="scratch-foil absolute inset-0 h-full w-full touch-none"
             onPointerDown={(event) => {
               event.currentTarget.setPointerCapture(event.pointerId);
+              isDrawingRef.current = true;
+              lastPointRef.current = null;
               scratch(event);
             }}
             onPointerMove={scratch}
+            onPointerUp={() => {
+              isDrawingRef.current = false;
+              lastPointRef.current = null;
+            }}
+            onPointerCancel={() => {
+              isDrawingRef.current = false;
+              lastPointRef.current = null;
+            }}
           />
         )}
       </div>
       {!revealed && (
         <button
-          className="scratch-fallback mt-3 text-xs underline underline-offset-4"
+          className="scratch-fallback mt-3 text-sm underline underline-offset-4"
           type="button"
-          onClick={() => setRevealed(true)}
+          onClick={onReveal}
         >
           Tap to reveal instead
         </button>
@@ -198,6 +233,7 @@ export default function Home() {
   const [isOpen, setIsOpen] = useState(false);
   const [curtainsVisible, setCurtainsVisible] = useState(false);
   const [curtainsOpened, setCurtainsOpened] = useState(false);
+  const [dateRevealed, setDateRevealed] = useState(false);
   const [rsvpSent, setRsvpSent] = useState(false);
 
   function openInvitation() {
@@ -219,7 +255,7 @@ export default function Home() {
 
       {isOpen ? (
         <>
-          <div className="invitation-scroll relative z-10 w-full pb-20 pt-12">
+          <div className="invitation-scroll relative z-10 w-full pb-0 pt-12">
             <section
               className="story-section intro-section text-center"
               id="couple"
@@ -276,16 +312,110 @@ export default function Home() {
             <section className="story-section text-center" id="date">
               <p className="section-kicker">A little surprise</p>
               <h2 className="section-title">Scratch to reveal</h2>
-              <p className="mt-2 text-sm text-[#927967]">
-                Rub the card gently to uncover our special day.
-              </p>
-              <ScratchDate />
-              <a
-                className="save-date-button mt-6 inline-flex items-center gap-2 rounded-full px-7 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#fff9ef]"
-                href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Shivani%20%26%20Piyush%20Wedding&dates=20270125/20270126"
+              <ScratchDate
+                revealed={dateRevealed}
+                onReveal={() => setDateRevealed(true)}
+              />
+              <div
+                aria-hidden={!dateRevealed}
+                className={`mx-auto mt-5 w-52 self-center transition-opacity duration-[3000ms] ease-in-out ${
+                  dateRevealed ? "opacity-100" : "pointer-events-none opacity-0"
+                }`}
               >
-                <span aria-hidden="true">♡</span> Save the date
-              </a>
+                <div className="overflow-hidden rounded-2xl border border-[#e4c9ba] bg-[#fffaf6] shadow-[0_12px_30px_rgba(99,69,53,0.1)]">
+                  <svg
+                    className="block h-auto w-full"
+                    viewBox="0 0 160 128"
+                    role="img"
+                    aria-label="January 2027 calendar with January 25 marked as the wedding day"
+                    fontFamily="Georgia, 'Times New Roman', serif"
+                  >
+                    <rect
+                      x="4"
+                      y="4"
+                      width="152"
+                      height="120"
+                      rx="12"
+                      fill="#fffaf7"
+                      stroke="#e8c9c0"
+                    />
+                    <text
+                      x="80"
+                      y="28"
+                      fill="#610000"
+                      fontSize="15"
+                      fontWeight="700"
+                      textAnchor="middle"
+                    >
+                      Jan, 2027
+                    </text>
+                    {["M", "T", "W", "T", "F", "S", "S"].map((day, index) => (
+                      <text
+                        key={`weekday-${index}`}
+                        x={22 + index * 19.3}
+                        y="49"
+                        fill="#a83232"
+                        fontSize="9"
+                        fontWeight="700"
+                        textAnchor="middle"
+                      >
+                        {day}
+                      </text>
+                    ))}
+                    {Array.from({ length: 35 }, (_, index) => {
+                      const date = index - 3;
+                      if (date < 1 || date > 31) return null;
+
+                      const column = index % 7;
+                      const row = Math.floor(index / 7);
+                      const x = 22 + column * 19.3;
+                      const y = 65 + row * 11;
+
+                      return date === 25 ? (
+                        <g key={date}>
+                          <circle cx={x} cy={y - 2} r="8" fill="#a83232" />
+                          <text
+                            x={x}
+                            y={y + 1}
+                            fill="#fffaf7"
+                            fontSize="9"
+                            fontWeight="700"
+                            textAnchor="middle"
+                          >
+                            {date}
+                          </text>
+                        </g>
+                      ) : (
+                        <text
+                          key={date}
+                          x={x}
+                          y={y + 1}
+                          fill="#493a36"
+                          fontSize="9"
+                          textAnchor="middle"
+                        >
+                          {date}
+                        </text>
+                      );
+                    })}
+                  </svg>
+                </div>
+                <a
+                  className="mt-3 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#4285F4] px-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#3367D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3367D6]"
+                  href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Shivani%20%26%20Piyush%20Wedding&dates=20270125/20270126"
+                  tabIndex={dateRevealed ? 0 : -1}
+                >
+                  <svg
+                    aria-hidden="true"
+                    className="size-4 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+                  </svg>
+                  Add to Google Calendar
+                </a>
+              </div>
             </section>
 
             <section className="story-section text-center" id="countdown">
@@ -477,7 +607,7 @@ export default function Home() {
               <p className="font-script text-2xl italic text-[#80695a]">
                 With love, Shivani &amp; Piyush
               </p>
-              <p className="mt-2 text-[10px] uppercase tracking-[0.28em] text-[#9a816d]">
+              <p className="mt-2 text-2xl uppercase tracking-[0.5em] text-[#9a816d]">
                 25 January 2027
               </p>
             </footer>
@@ -513,14 +643,6 @@ export default function Home() {
           </span>
         </button>
       )}
-
-      <div
-        className={`curtain-stage ${curtainsVisible ? "curtains-visible" : ""} ${curtainsOpened ? "is-open" : ""}`}
-        aria-hidden="true"
-      >
-        <div className="curtain-panel curtain-panel-left" />
-        <div className="curtain-panel curtain-panel-right" />
-      </div>
     </main>
   );
 }

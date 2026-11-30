@@ -32,6 +32,7 @@ body {
   width: 100%;
   max-width: 100vw;
   overflow-x: clip;
+  overflow-y: clip;
   background: linear-gradient(145deg, #e9e7db 0%, #dce0ce 48%, #ede3d7 100%);
 }
 
@@ -194,7 +195,7 @@ body {
 
 .scratch-card {
   position: relative;
-  width: min(78vw, 330px);
+  width: min(70vw, 290px);
   aspect-ratio: 1 / 0.94;
   min-height: 0;
   justify-content: center;
@@ -239,6 +240,13 @@ body {
   clip-path: inherit;
   content: "";
   pointer-events: none;
+}
+
+.scratch-card.is-revealed {
+  filter:
+    drop-shadow(0 0 0 #610000)
+    drop-shadow(0 0 2px #610000)
+    drop-shadow(0 0 2px #610000);
 }
 
 .scratch-foil {
@@ -394,7 +402,7 @@ body {
 
 @media (min-width: 640px) {
   .scratch-card {
-    width: min(34vw, 330px);
+    width: min(30vw, 290px);
   }
 }
 
@@ -412,14 +420,12 @@ body {
   bottom: 0;
   width: 50%;
   transition: transform 1.9s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  /* will-change: transform; */
 }
 
 .curtain-panel::before {
   position: absolute;
-  inset: 0;
-  background: url("/assets/curtain2.png") center / 100% 100% no-repeat;
-  content: "";
+  background-image: url("../public/assets/curtain2.png");
 }
 
 .curtain-stage:not(.curtains-visible) .curtain-panel {
