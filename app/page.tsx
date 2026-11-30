@@ -141,7 +141,7 @@ function ScratchDate({
   return (
     <div className="mx-auto w-full max-w-sm">
       <div
-        className={`scratch-card relative mx-auto flex min-h-[126px] flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#FFE3E3] px-5 py-2 text-center shadow-inner ${
+        className={`scratch-card relative mx-auto flex min-h-[126px] flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#FFE3E3] px-5 text-center shadow-inner ${
           revealed ? "is-revealed border-0" : "border border-[#c7ad8b]"
         }`}
       >
@@ -310,7 +310,7 @@ export default function Home() {
             </section>
 
             <section className="story-section text-center" id="date">
-              <p className="section-kicker">A little surprise</p>
+              <p className="section-kicker">Mark the Date</p>
               <h2 className="section-title">Scratch to reveal</h2>
               <ScratchDate
                 revealed={dateRevealed}
@@ -318,14 +318,14 @@ export default function Home() {
               />
               <div
                 aria-hidden={!dateRevealed}
-                className={`mx-auto mt-5 w-52 self-center transition-opacity duration-[3000ms] ease-in-out ${
+                className={`mx-auto mt-2 w-52 self-center transition-opacity duration-[3000ms] ease-in-out ${
                   dateRevealed ? "opacity-100" : "pointer-events-none opacity-0"
                 }`}
               >
                 <div className="overflow-hidden rounded-2xl border border-[#e4c9ba] bg-[#fffaf6] shadow-[0_12px_30px_rgba(99,69,53,0.1)]">
                   <svg
                     className="block h-auto w-full"
-                    viewBox="0 0 160 128"
+                    viewBox="0 0 160 120"
                     role="img"
                     aria-label="January 2027 calendar with January 25 marked as the wedding day"
                     fontFamily="Georgia, 'Times New Roman', serif"
@@ -334,7 +334,7 @@ export default function Home() {
                       x="4"
                       y="4"
                       width="152"
-                      height="120"
+                      height="112"
                       rx="12"
                       fill="#fffaf7"
                       stroke="#e8c9c0"
@@ -369,7 +369,7 @@ export default function Home() {
                       const column = index % 7;
                       const row = Math.floor(index / 7);
                       const x = 22 + column * 19.3;
-                      const y = 65 + row * 11;
+                      const y = 62 + row * 10.5;
 
                       return date === 25 ? (
                         <g key={date}>
@@ -401,7 +401,7 @@ export default function Home() {
                   </svg>
                 </div>
                 <a
-                  className="mt-3 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#4285F4] px-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#3367D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3367D6]"
+                  className="mt-2 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#4285F4] px-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#3367D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3367D6]"
                   href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Shivani%20%26%20Piyush%20Wedding&dates=20270125/20270126"
                   tabIndex={dateRevealed ? 0 : -1}
                 >
