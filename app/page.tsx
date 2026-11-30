@@ -255,7 +255,7 @@ export default function Home() {
 
       {isOpen ? (
         <>
-          <div className="invitation-scroll relative z-10 w-full pb-0 pt-12">
+          <div className="invitation-scroll relative z-10 w-full pb-0 pt-0">
             <section
               className="story-section intro-section text-center"
               id="couple"
@@ -309,7 +309,10 @@ export default function Home() {
               </p>
             </section>
 
-            <section className="story-section text-center" id="date">
+            <section
+              className="story-section date-section text-center"
+              id="date"
+            >
               <p className="section-kicker">Mark the Date</p>
               <h2 className="section-title">Scratch to reveal</h2>
               <ScratchDate
@@ -325,7 +328,7 @@ export default function Home() {
                 <div className="overflow-hidden rounded-2xl border border-[#e4c9ba] bg-[#fffaf6] shadow-[0_12px_30px_rgba(99,69,53,0.1)]">
                   <svg
                     className="block h-auto w-full"
-                    viewBox="0 0 160 120"
+                    viewBox="0 0 160 112"
                     role="img"
                     aria-label="January 2027 calendar with January 25 marked as the wedding day"
                     fontFamily="Georgia, 'Times New Roman', serif"
@@ -334,16 +337,16 @@ export default function Home() {
                       x="4"
                       y="4"
                       width="152"
-                      height="112"
+                      height="104"
                       rx="12"
                       fill="#fffaf7"
                       stroke="#e8c9c0"
                     />
                     <text
                       x="80"
-                      y="28"
+                      y="26"
                       fill="#610000"
-                      fontSize="15"
+                      fontSize="11"
                       fontWeight="700"
                       textAnchor="middle"
                     >
@@ -353,9 +356,9 @@ export default function Home() {
                       <text
                         key={`weekday-${index}`}
                         x={22 + index * 19.3}
-                        y="49"
+                        y="45"
                         fill="#a83232"
-                        fontSize="9"
+                        fontSize="7"
                         fontWeight="700"
                         textAnchor="middle"
                       >
@@ -369,16 +372,16 @@ export default function Home() {
                       const column = index % 7;
                       const row = Math.floor(index / 7);
                       const x = 22 + column * 19.3;
-                      const y = 62 + row * 10.5;
+                      const y = 58 + row * 9.5;
 
                       return date === 25 ? (
                         <g key={date}>
-                          <circle cx={x} cy={y - 2} r="8" fill="#a83232" />
+                          <circle cx={x} cy={y - 2} r="6.5" fill="#a83232" />
                           <text
                             x={x}
                             y={y + 1}
                             fill="#fffaf7"
-                            fontSize="9"
+                            fontSize="7"
                             fontWeight="700"
                             textAnchor="middle"
                           >
@@ -391,7 +394,7 @@ export default function Home() {
                           x={x}
                           y={y + 1}
                           fill="#493a36"
-                          fontSize="9"
+                          fontSize="7"
                           textAnchor="middle"
                         >
                           {date}
@@ -401,7 +404,7 @@ export default function Home() {
                   </svg>
                 </div>
                 <a
-                  className="mt-2 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#4285F4] px-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#3367D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3367D6]"
+                  className="mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-xl bg-[#4285F4] px-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#3367D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3367D6]"
                   href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Shivani%20%26%20Piyush%20Wedding&dates=20270125/20270126"
                   tabIndex={dateRevealed ? 0 : -1}
                 >
@@ -598,19 +601,18 @@ export default function Home() {
                   </p>
                 </form>
               )}
+              <footer className="pb-4 pt-3 text-center">
+                <div className="story-flourish" aria-hidden="true">
+                  ❦
+                </div>
+                <p className="font-script text-2xl italic text-[#80695a]">
+                  With love, Shivani &amp; Piyush
+                </p>
+                <p className="mt-2 text-2xl uppercase tracking-[0.5em] text-[#9a816d]">
+                  25 January 2027
+                </p>
+              </footer>
             </section>
-
-            <footer className="pb-4 pt-3 text-center">
-              <div className="story-flourish" aria-hidden="true">
-                ❦
-              </div>
-              <p className="font-script text-2xl italic text-[#80695a]">
-                With love, Shivani &amp; Piyush
-              </p>
-              <p className="mt-2 text-2xl uppercase tracking-[0.5em] text-[#9a816d]">
-                25 January 2027
-              </p>
-            </footer>
           </div>
         </>
       ) : (

@@ -141,7 +141,11 @@ body {
   width: 100%;
   max-width: none;
   padding: 0;
-  overflow: visible;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: y mandatory;
 }
 
 .story-section {
@@ -150,15 +154,48 @@ body {
   width: 100%;
   min-height: 100vh;
   min-height: 100svh;
+  height: 100vh;
+  height: 100svh;
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   background-color: #f4efdf;
   background-image: url("/assets/border2.jpg");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 100% 100%;
   padding: clamp(4.5rem, 10vh, 7rem) clamp(1.25rem, 7vw, 5rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invitation-scroll {
+    scroll-behavior: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .story-section {
+      animation: section-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 24%;
+    }
+
+    @keyframes section-enter {
+      from {
+        opacity: 0.88;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  }
 }
 
 .intro-section {
@@ -179,6 +216,14 @@ body {
   font-size: clamp(2rem, 9vw, 3rem);
   font-style: italic;
   line-height: 1.1;
+}
+
+.date-section > .section-kicker {
+  margin: 0;
+}
+
+.date-section > .section-title {
+  margin: 0.2rem 0 0.15rem;
 }
 
 .story-flourish {
