@@ -232,7 +232,6 @@ function WeddingCountdown() {
 export default function Home() {
   const [isOpen, setIsOpen] = useState(false);
   const [isLandingImageLoaded, setIsLandingImageLoaded] = useState(false);
-  const [hasLandingImageError, setHasLandingImageError] = useState(false);
   const [curtainsVisible, setCurtainsVisible] = useState(false);
   const [curtainsOpened, setCurtainsOpened] = useState(false);
   const [dateRevealed, setDateRevealed] = useState(false);
@@ -241,7 +240,8 @@ export default function Home() {
   useEffect(() => {
     const image = new window.Image();
     image.onload = () => setIsLandingImageLoaded(true);
-    image.onerror = () => setHasLandingImageError(true);
+    image.onerror = () =>
+      console.error("Failed to load landing background image:", image.src);
     image.src = "/assets/Designer.png";
 
     return () => {
@@ -263,6 +263,7 @@ export default function Home() {
 
   return (
     <main
+      aria-busy={!isOpen && !isLandingImageLoaded}
       className={`invitation-page relative min-h-dvh w-full text-[#493a36] ${
         isOpen ? "" : "landing-page"
       } ${
@@ -277,18 +278,7 @@ export default function Home() {
         </>
       )}
 
-      {!isOpen && !isLandingImageLoaded ? (
-        <div className="landing-loader" role="status" aria-live="polite">
-          {hasLandingImageError ? (
-            <span>Unable to load the invitation. Please refresh to try again.</span>
-          ) : (
-            <>
-              <span className="landing-loader-spinner" aria-hidden="true" />
-              <span>Loading invitation...</span>
-            </>
-          )}
-        </div>
-      ) : isOpen ? (
+      {isOpen ? (
         <>
           <div className="invitation-scroll relative z-10 w-full pb-0 pt-0">
             <section
@@ -650,7 +640,7 @@ export default function Home() {
             </section>
           </div>
         </>
-      ) : (
+      ) : isLandingImageLoaded ? (
         <div className="landing-controls  ">
           <button
             type="button"
@@ -662,7 +652,7 @@ export default function Home() {
             <span>Open</span>
           </button>
         </div>
-      )}
+      ) : null}
     </main>
   );
 }
