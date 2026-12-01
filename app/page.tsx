@@ -2,11 +2,68 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent, PointerEvent } from "react";
+import type { PointerEvent } from "react";
 
 const weddingDate = new Date(2027, 0, 25, 0, 0, 0);
-const mapsUrl =
-  "https://www.google.com/maps/search/?api=1&query=Wedding+venue+to+be+announced";
+
+const weddingVenues = [
+  {
+    nameLines: ["Balaji Residency", "Community Hall, Block 2"],
+    address: "113, Benaras Rd, Salkia, Howrah, West Bengal 711106",
+    mapUrl: "https://maps.app.goo.gl/ASoWxagDj5Nxs8bg8",
+  },
+  {
+    nameLines: ["Bika Banquet", "Forum Rangoli Mall"],
+    address:
+      "Forum Rangoli, 212, Girish Ghosh Rd, Belur Math, Belur, Howrah, West Bengal 711202",
+    mapUrl: "https://maps.app.goo.gl/E954iA2GbuCrfH298",
+  },
+];
+
+type WeddingEvent = {
+  date: string;
+  name: string;
+  venue: string;
+  time?: string;
+  icon: string;
+};
+
+const weddingEvents: WeddingEvent[] = [
+  {
+    date: "23 Jan, 2027",
+    name: "Mehendi",
+    venue: "Balaji Residency",
+    icon: "❋",
+  },
+  {
+    date: "24 Jan, 2027",
+    name: "Maayra",
+    venue: "BIKA Banquet",
+    time: "11:30 AM",
+    icon: "✿",
+  },
+  {
+    date: "24 Jan, 2027",
+    name: "Sangeet",
+    venue: "BIKA Banquet",
+    time: "6:00 PM",
+    icon: "♫",
+  },
+  {
+    date: "25 Jan, 2027",
+    name: "Phuloon ki Holi",
+    venue: "BIKA Banquet",
+    time: "9:00 AM",
+    icon: "✿",
+  },
+  {
+    date: "25 Jan, 2027",
+    name: "Varmala",
+    venue: "BIKA Banquet Hall A3",
+    time: "6:30 PM",
+    icon: "♥",
+  },
+];
 
 type Countdown = {
   days: number;
@@ -230,13 +287,108 @@ function WeddingCountdown() {
   );
 }
 
+function WeddingEventList({ events }: { events: WeddingEvent[] }) {
+  const eventsByDate = events.reduce((groups, event) => {
+    const dateEvents = groups.get(event.date);
+    if (dateEvents) {
+      dateEvents.push(event);
+    } else {
+      groups.set(event.date, [event]);
+    }
+    return groups;
+  }, new Map<string, WeddingEvent[]>());
+
+  return (
+    <div className="event-timeline">
+      {[...eventsByDate].map(([date, dateEvents]) => (
+        <div className="event-date-group" key={date}>
+          <h3 className="event-date-heading">{date}</h3>
+          <div className="event-list">
+            {dateEvents.map((event) => (
+              <article
+                className="event-item"
+                key={`${event.date}-${event.name}`}
+              >
+                <span className="event-marker" aria-hidden="true">
+                  {event.icon}
+                </span>
+                <div className="event-copy">
+                  <h4 className="font-script text-3xl text-[#60463f]">
+                    {event.name}
+                  </h4>
+                  <div className="event-media-row mt-1">
+                    <div className="event-illustration relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-lg border border-[#c89543]/60 shadow-sm sm:w-28">
+                      <Image
+                        src={
+                          event.name === "Mehendi"
+                            ? "/assets/mehendi.png"
+                            : "/assets/placeholder.png"
+                        }
+                        alt={
+                          event.name === "Mehendi"
+                            ? "Mehendi celebration"
+                            : `${event.name} event placeholder`
+                        }
+                        fill
+                        sizes="(max-width: 640px) 96px, 112px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="event-details">
+                      <p className="event-detail text-xs">
+                        <svg
+                          aria-hidden="true"
+                          className="event-detail-icon"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                          <circle cx="12" cy="10" r="2.5" />
+                        </svg>
+                        <span>
+                          <span className="sr-only">Venue: </span>
+                          {event.venue}
+                        </span>
+                      </p>
+                      {event.time && (
+                        <p className="event-detail text-xs">
+                          <svg
+                            aria-hidden="true"
+                            className="event-detail-icon"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 7v5l3 2" />
+                          </svg>
+                          <span>
+                            <span className="sr-only">Time: </span>
+                            {event.time}
+                          </span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function Home() {
   const [isOpen, setIsOpen] = useState(false);
   const [isLandingImageLoaded, setIsLandingImageLoaded] = useState(false);
   const [curtainsVisible, setCurtainsVisible] = useState(false);
   const [curtainsOpened, setCurtainsOpened] = useState(false);
   const [dateRevealed, setDateRevealed] = useState(false);
-  const [rsvpSent, setRsvpSent] = useState(false);
 
   useEffect(() => {
     const image = new window.Image();
@@ -255,11 +407,6 @@ export default function Home() {
     setIsOpen(true);
     setCurtainsVisible(true);
     window.setTimeout(() => setCurtainsOpened(true), 120);
-  }
-
-  function submitRsvp(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setRsvpSent(true);
   }
 
   return (
@@ -459,77 +606,71 @@ export default function Home() {
             </section>
 
             <section className="story-section" id="events">
-              <div className="text-center">
-                <p className="section-kicker">Three days of joy</p>
-                <h2 className="section-title">Events timeline</h2>
+              <div className="event-section-heading w-full text-center">
+                <h2 className="section-title">Events Timeline</h2>
               </div>
-              <div className="event-list mt-8">
-                {[
-                  {
-                    name: "Mehendi",
-                    subtitle: "A little color, a lot of love",
-                    icon: "❋",
-                  },
-                  {
-                    name: "Haldi",
-                    subtitle: "Sunshine, laughter & turmeric",
-                    icon: "✿",
-                  },
-                  {
-                    name: "Shaadi",
-                    subtitle: "The day we say ‘I do’",
-                    icon: "♥",
-                  },
-                ].map((item, index) => (
-                  <article className="event-item" key={item.name}>
-                    <span className="event-marker" aria-hidden="true">
-                      {item.icon}
-                    </span>
-                    <div className="event-copy">
-                      <span className="event-number">0{index + 1}</span>
-                      <h3 className="font-script text-3xl text-[#60463f]">
-                        {item.name}
+              <WeddingEventList events={weddingEvents.slice(0, 3)} />
+            </section>
+
+            <section className="story-section" id="events-wedding-day">
+              <div className="event-section-heading w-full text-center">
+                <h2 className="section-title">Wedding Day</h2>
+              </div>
+              <WeddingEventList events={weddingEvents.slice(3)} />
+            </section>
+
+            <section className="story-section text-center" id="venue">
+              <div className="event-section-heading w-full text-center">
+                <p className="section-kicker">Find your way to us</p>
+                <h2 className="section-title mb-2">The venue</h2>
+              </div>
+              <div className="venue-list mx-auto grid w-full max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
+                {weddingVenues.map((venue) => (
+                  <article
+                    className="venue-card flex flex-col p-5 text-left sm:p-6"
+                    key={venue.nameLines[0]}
+                  >
+                    <div>
+                      <h3 className="venue-name font-script text-xl text-[#60463f]">
+                        {venue.nameLines.map((line) => (
+                          <span key={line}>{line}</span>
+                        ))}
                       </h3>
-                      <p className="mt-1 text-sm text-[#876f60]">
-                        {item.subtitle}
-                      </p>
-                      <p className="mt-3 text-xs uppercase tracking-[0.12em] text-[#9a816d]">
-                        Date &amp; time to be announced
-                      </p>
-                      <p className="mt-1 text-xs text-[#9a816d]">
-                        Dress code: to be announced
-                      </p>
+                      <address className="venue-address">
+                        {venue.address}
+                      </address>
                     </div>
+                    <a
+                      className="venue-map-link"
+                      href={venue.mapUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`View ${venue.nameLines.join(" ")} on Google Maps (opens in a new tab)`}
+                    >
+                      <span className="venue-map-link-label">
+                        <svg
+                          aria-hidden="true"
+                          className="size-5 shrink-0"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                          <circle cx="12" cy="10" r="2.5" />
+                        </svg>
+                        <span>View location on Maps</span>
+                      </span>
+                      <span aria-hidden="true" className="venue-map-arrow">
+                        ↗
+                      </span>
+                    </a>
                   </article>
                 ))}
               </div>
             </section>
 
-            <section className="story-section text-center" id="venue">
-              <p className="section-kicker">Find your way to us</p>
-              <h2 className="section-title">The venue</h2>
-              <div className="venue-card mx-auto mt-7 max-w-md px-6 py-8">
-                <span className="text-3xl text-[#ad8167]" aria-hidden="true">
-                  ⌖
-                </span>
-                <h3 className="mt-3 font-script text-3xl text-[#60463f]">
-                  Venue to be announced
-                </h3>
-                <p className="mt-2 text-sm text-[#8a7163]">
-                  We&apos;ll share the address and directions as soon as
-                  they&apos;re confirmed.
-                </p>
-                <a
-                  className="map-link mt-5 inline-flex items-center gap-2 rounded-full border border-[#a98667]/50 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#70594d]"
-                  href={mapsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Open Google Maps <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            </section>
-
+            {/*
             <section className="story-section text-center" id="rsvp">
               <p className="section-kicker">Your presence is our present</p>
               <h2 className="section-title">Kindly RSVP</h2>
@@ -644,6 +785,7 @@ export default function Home() {
                 </p>
               </footer>
             </section>
+            */}
           </div>
         </>
       ) : isLandingImageLoaded ? (

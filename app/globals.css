@@ -289,7 +289,7 @@ body {
 }
 
 .section-title {
-  margin-top: 0.65rem;
+  margin-top: 0.8rem;
   color: #70251f;
   font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
   font-size: clamp(1.5rem, 5vh, 2.5rem);
@@ -468,11 +468,52 @@ body {
   box-shadow: 0 6px 18px rgba(99, 69, 53, 0.06);
 }
 
+.event-timeline {
+  display: flex;
+  align-self: flex-start;
+  width: min(440px, calc(100% - clamp(0.75rem, 4vw, 2rem)));
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: clamp(0.75rem, 2vh, 1.25rem);
+  margin-top: clamp(0.5rem, 2vh, 1rem);
+  margin-left: clamp(0.75rem, 4vw, 2rem);
+}
+
+.event-date-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.35rem;
+}
+
+.event-date-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.5rem;
+  color: #70251f;
+  font-size: clamp(0.85rem, 2vh, 1rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.event-date-heading::before,
+.event-date-heading::after {
+  height: 1px;
+  flex: 1;
+  background: rgba(200, 149, 67, 0.65);
+  content: "";
+}
+
 .event-list {
   position: relative;
-  max-width: 440px;
-  margin-right: auto;
-  margin-left: auto;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  margin: 0;
 }
 
 .event-list::before {
@@ -489,7 +530,6 @@ body {
   position: relative;
   display: flex;
   gap: 1rem;
-  padding-bottom: clamp(0.5rem, 2vh, 1rem);
   text-align: left;
 }
 
@@ -510,10 +550,38 @@ body {
   padding-top: 0.1rem;
 }
 
-.event-number {
-  color: #a88a70;
-  font-size: 0.58rem;
-  letter-spacing: 0.18em;
+.event-media-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.event-details {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.event-detail {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 0.4rem;
+  color: #6f5143;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.35;
+  opacity: 1;
+  overflow-wrap: anywhere;
+}
+
+.event-detail-icon {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 1rem;
+  margin-top: 0.05rem;
+  color: #982f24;
 }
 
 .venue-card,
@@ -526,24 +594,113 @@ body {
     inset 0 0 0 5px rgba(255, 255, 255, 0.3);
 }
 
-.story-section#events .event-list {
-  margin-top: clamp(0.5rem, 2vh, 1rem);
+.story-section#events,
+.story-section#events-wedding-day,
+.story-section#venue {
+  justify-content: flex-start;
+  padding-top: clamp(2rem, 6vh, 3.5rem);
+}
+
+.event-section-heading {
+  margin-top: clamp(0.5rem, 2vh, 1.25rem);
+}
+
+.story-section#venue .venue-list {
+  width: min(calc(100% - 2rem), 42rem);
+  margin-top: clamp(1.25rem, 3vh, 1.75rem);
 }
 
 .story-section#venue .venue-card {
-  margin-top: clamp(0.5rem, 1.5vh, 1rem);
+  gap: 0.75rem;
+  margin-top: 0;
+  overflow: hidden;
   padding-block: clamp(1rem, 3vh, 1.5rem);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(224, 155, 119, 0.13), transparent 58%),
+    rgba(255, 250, 244, 0.78);
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
 }
 
-.map-link {
+.venue-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(166, 102, 74, 0.7);
+  box-shadow:
+    0 16px 34px rgba(99, 69, 53, 0.13),
+    inset 0 0 0 5px rgba(255, 255, 255, 0.38);
+}
+
+.venue-name {
+  line-height: 1.15;
+}
+
+.venue-name span {
+  display: block;
+}
+
+.venue-address {
+  margin-top: 0.5rem;
+  color: #765e50;
+  font-size: 0.78rem;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+.venue-map-link {
+  display: flex;
+  min-height: 2.85rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid rgba(152, 47, 36, 0.18);
+  border-radius: 999px;
+  background: #fff4e8;
+  padding: 0.65rem 1rem;
+  color: #8f382d;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
   transition:
     background-color 180ms ease,
-    color 180ms ease;
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
 }
 
-.map-link:hover {
+.venue-map-link-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.venue-map-arrow {
+  flex: 0 0 auto;
+  font-size: 1.1rem;
+  transition: transform 180ms ease;
+}
+
+.venue-map-link:hover {
   background: #8f2f25;
   color: #fff9ef;
+  border-color: #8f2f25;
+  box-shadow: 0 6px 16px rgba(143, 47, 37, 0.2);
+  transform: translateY(-1px);
+}
+
+.venue-map-link:hover .venue-map-arrow {
+  transform: translate(2px, -2px);
+}
+
+.venue-map-link:active {
+  transform: scale(0.98);
+}
+
+.venue-map-link:focus-visible {
+  outline: 2px solid #8d765f;
+  outline-offset: 3px;
 }
 
 .rsvp-form {
@@ -653,6 +810,49 @@ body {
     margin-top: 0;
   }
 
+  .story-section#events,
+  .story-section#events-wedding-day,
+  .story-section#venue {
+    padding-top: 1rem;
+  }
+
+  .story-section#events .event-section-heading,
+  .story-section#events-wedding-day .event-section-heading,
+  .story-section#venue .event-section-heading {
+    margin-top: 0.25rem;
+  }
+
+  .story-section#events .event-timeline,
+  .story-section#events-wedding-day .event-timeline {
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .story-section#events .event-date-group,
+  .story-section#events-wedding-day .event-date-group {
+    gap: 0.15rem;
+  }
+
+  .story-section#events .event-date-heading,
+  .story-section#events-wedding-day .event-date-heading {
+    margin-bottom: 0.25rem;
+  }
+
+  .story-section#events .event-list,
+  .story-section#events-wedding-day .event-list {
+    gap: 0.35rem;
+  }
+
+  .story-section#events .event-item h4,
+  .story-section#events-wedding-day .event-item h4 {
+    font-size: clamp(1rem, 3vh, 1.25rem);
+  }
+
+  .story-section#events .event-illustration,
+  .story-section#events-wedding-day .event-illustration {
+    width: 4.5rem;
+  }
+
   .story-section#rsvp .rsvp-form {
     gap: 0.25rem;
     padding: 0.35rem;
@@ -687,8 +887,12 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .date-revealed .date-scratch-slot,
-  .date-reveal-details {
+  .date-reveal-details,
+  .venue-card,
+  .venue-map-link,
+  .venue-map-arrow {
     animation: none;
+    transition: none;
   }
 }
 
