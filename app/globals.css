@@ -54,6 +54,40 @@ body {
   pointer-events: none;
 }
 
+.landing-loading::before {
+  visibility: hidden;
+}
+
+.landing-loader {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  color: #704333;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.landing-loader-spinner {
+  width: 2.5rem;
+  aspect-ratio: 1;
+  border: 3px solid rgba(112, 67, 51, 0.25);
+  border-top-color: #9c2028;
+  border-radius: 50%;
+  animation: landing-loader-spin 800ms linear infinite;
+}
+
+@keyframes landing-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .landing-page .invitation-glow,
 .landing-page .floral-orb {
   display: none;

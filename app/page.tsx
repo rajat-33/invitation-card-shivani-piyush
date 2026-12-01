@@ -231,10 +231,24 @@ function WeddingCountdown() {
 
 export default function Home() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isLandingImageLoaded, setIsLandingImageLoaded] = useState(false);
+  const [hasLandingImageError, setHasLandingImageError] = useState(false);
   const [curtainsVisible, setCurtainsVisible] = useState(false);
   const [curtainsOpened, setCurtainsOpened] = useState(false);
   const [dateRevealed, setDateRevealed] = useState(false);
   const [rsvpSent, setRsvpSent] = useState(false);
+
+  useEffect(() => {
+    const image = new window.Image();
+    image.onload = () => setIsLandingImageLoaded(true);
+    image.onerror = () => setHasLandingImageError(true);
+    image.src = "/assets/Designer.png";
+
+    return () => {
+      image.onload = null;
+      image.onerror = null;
+    };
+  }, []);
 
   function openInvitation() {
     setIsOpen(true);
@@ -251,13 +265,30 @@ export default function Home() {
     <main
       className={`invitation-page relative min-h-dvh w-full text-[#493a36] ${
         isOpen ? "" : "landing-page"
+      } ${
+        !isOpen && !isLandingImageLoaded ? "landing-loading" : ""
       }`}
     >
-      <div className="invitation-glow absolute inset-0" aria-hidden="true" />
-      <div className="floral-orb floral-orb-one" aria-hidden="true" />
-      <div className="floral-orb floral-orb-two" aria-hidden="true" />
+      {isOpen && (
+        <>
+          <div className="invitation-glow absolute inset-0" aria-hidden="true" />
+          <div className="floral-orb floral-orb-one" aria-hidden="true" />
+          <div className="floral-orb floral-orb-two" aria-hidden="true" />
+        </>
+      )}
 
-      {isOpen ? (
+      {!isOpen && !isLandingImageLoaded ? (
+        <div className="landing-loader" role="status" aria-live="polite">
+          {hasLandingImageError ? (
+            <span>Unable to load the invitation. Please refresh to try again.</span>
+          ) : (
+            <>
+              <span className="landing-loader-spinner" aria-hidden="true" />
+              <span>Loading invitation...</span>
+            </>
+          )}
+        </div>
+      ) : isOpen ? (
         <>
           <div className="invitation-scroll relative z-10 w-full pb-0 pt-0">
             <section
