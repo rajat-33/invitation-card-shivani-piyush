@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { CSSProperties, PointerEvent } from "react";
 
 const weddingDate = new Date(2027, 0, 25, 0, 0, 0);
 
@@ -19,6 +19,44 @@ const weddingVenues = [
     mapUrl: "https://maps.app.goo.gl/E954iA2GbuCrfH298",
   },
 ];
+
+const celebrationConfettiColors = [
+  "#c53d32",
+  "#d6a64f",
+  "#e58d70",
+  "#6d9b73",
+  "#f1c96a",
+  "#ad6c9c",
+];
+
+type ConfettiStyle = CSSProperties & {
+  "--burst-x": string;
+  "--burst-y": string;
+  "--fall-y": string;
+  "--burst-rotation": string;
+};
+
+const celebrationConfetti = Array.from({ length: 100 }, (_, index) => {
+  const directionIndex = index % 50;
+  const wave = Math.floor(index / 50);
+  const linePosition = (directionIndex / 49) * 2 - 1;
+  const waveOffset = wave === 0 ? 0 : linePosition * 1.5;
+  const lift = 8 + (directionIndex % 5) * 1.3;
+  const fall = 38 + (directionIndex % 5) * 3;
+  const spin = (directionIndex % 2 === 0 ? 1 : -1) * (180 + (directionIndex % 5) * 55);
+
+  return {
+    style: {
+      "--burst-x": `${(linePosition * 50 + waveOffset).toFixed(2)}vw`,
+      "--burst-y": `-${lift.toFixed(1)}vh`,
+      "--fall-y": `${fall.toFixed(1)}vh`,
+      "--burst-rotation": `${spin + wave * 25}deg`,
+      backgroundColor:
+        celebrationConfettiColors[index % celebrationConfettiColors.length],
+      borderRadius: index % 3 === 0 ? "50%" : "2px",
+    } satisfies ConfettiStyle,
+  };
+});
 
 type WeddingEvent = {
   date: string;
@@ -490,6 +528,17 @@ export default function Home() {
                   revealed={dateRevealed}
                   onReveal={() => setDateRevealed(true)}
                 />
+                {dateRevealed && (
+                  <div className="scratch-confetti-burst" aria-hidden="true">
+                    {celebrationConfetti.map((piece, index) => (
+                      <span
+                        className="scratch-confetti-piece"
+                        key={index}
+                        style={piece.style}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
               {dateRevealed && (
                 <div className="date-reveal-details">

@@ -298,6 +298,7 @@ body {
 }
 
 .date-scratch-slot {
+  position: relative;
   width: 100%;
 }
 
@@ -317,6 +318,26 @@ body {
   flex-direction: column;
   align-items: center;
   animation: date-details-appear 500ms ease-out both;
+}
+
+.scratch-confetti-burst {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.scratch-confetti-piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.45rem;
+  height: 0.72rem;
+  opacity: 0;
+  animation: scratch-confetti-burst 5s linear both;
 }
 
 .date-section .date-calendar {
@@ -350,6 +371,31 @@ body {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes scratch-confetti-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(0.45);
+  }
+
+  25% {
+    opacity: 1;
+    transform: translate(var(--burst-x), var(--burst-y))
+      rotate(var(--burst-rotation)) scale(1);
+  }
+
+  90% {
+    opacity: 0.9;
+    transform: translate(var(--burst-x), var(--fall-y))
+      rotate(var(--burst-rotation)) scale(0.85);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--burst-x), var(--fall-y))
+      rotate(var(--burst-rotation)) scale(0.7);
   }
 }
 
@@ -893,6 +939,10 @@ body {
   .venue-map-arrow {
     animation: none;
     transition: none;
+  }
+
+  .scratch-confetti-burst {
+    display: none;
   }
 }
 
