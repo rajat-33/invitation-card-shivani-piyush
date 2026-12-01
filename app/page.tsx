@@ -599,11 +599,13 @@ export default function Home() {
               )}
             </section>
 
+            {/*
             <section className="story-section text-center" id="countdown">
               <p className="section-kicker">The days are getting closer</p>
               <h2 className="section-title">Counting down to forever</h2>
               <WeddingCountdown />
             </section>
+            */}
 
             <section className="story-section" id="events">
               <div className="event-section-heading w-full text-center">
