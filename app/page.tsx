@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, PointerEvent } from "react";
 
@@ -146,7 +147,7 @@ function ScratchDate({
         }`}
       >
         <p
-          className="mt-2 text-2xl font-bold text-[#610000]"
+          className="mt-2 text-[1.3rem] font-bold text-[#610000]"
           style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
         >
           25 January 2027
@@ -212,15 +213,15 @@ function WeddingCountdown() {
 
   return (
     <div
-      className="countdown-grid mt-7 grid grid-cols-4 gap-2 sm:gap-4"
+      className="countdown-grid mt-5 grid grid-cols-4 gap-2 sm:gap-2"
       aria-live="off"
     >
       {(["days", "hours", "minutes", "seconds"] as const).map((unit) => (
         <div className="countdown-cell" key={unit}>
-          <span className="block font-serif text-2xl sm:text-3xl">
+          <span className="block font-serif text-xl sm:text-2xl">
             {String(countdown[unit]).padStart(2, "0")}
           </span>
-          <span className="mt-2 block text-[9px] uppercase tracking-[0.18em] text-[#927967]">
+          <span className="mt-1 block text-[9px] uppercase tracking-[0.18em] text-[#927967]">
             {unit}
           </span>
         </div>
@@ -266,13 +267,14 @@ export default function Home() {
       aria-busy={!isOpen && !isLandingImageLoaded}
       className={`invitation-page relative min-h-dvh w-full text-[#493a36] ${
         isOpen ? "" : "landing-page"
-      } ${
-        !isOpen && !isLandingImageLoaded ? "landing-loading" : ""
-      }`}
+      } ${!isOpen && !isLandingImageLoaded ? "landing-loading" : ""}`}
     >
       {isOpen && (
         <>
-          <div className="invitation-glow absolute inset-0" aria-hidden="true" />
+          <div
+            className="invitation-glow absolute inset-0"
+            aria-hidden="true"
+          />
           <div className="floral-orb floral-orb-one" aria-hidden="true" />
           <div className="floral-orb floral-orb-two" aria-hidden="true" />
         </>
@@ -285,39 +287,34 @@ export default function Home() {
               className="story-section intro-section text-center"
               id="couple"
             >
-              <p className="section-kicker">A new chapter begins</p>
-              <div className="story-flourish" aria-hidden="true">
-                ♥
-              </div>
-              <p className="font-script text-2xl italic text-[#80695a]">
-                We&apos;re getting married
+              <p className="font-script text-2xl italic text-[#80690a] mb-4">
+                We&apos;re getting married!
               </p>
-              <div
-                className="my-5 flex items-center justify-center gap-4 text-[#b58b70]"
-                aria-hidden="true"
-              >
-                <span className="h-px w-12 bg-[#c6aa8d]" />♥
-                <span className="h-px w-12 bg-[#c6aa8d]" />
-              </div>
-              <h1 className="font-script text-[clamp(3.6rem,15vw,6rem)] leading-[0.9] text-[#60463f]">
+              <figure className="mb-5 rounded-2xl border-2 border-[#b58b70] bg-[#fff5e7] p-2 shadow-lg">
+                <div className="relative h-[35vh] w-[60vw] overflow-hidden rounded-xl">
+                  <Image
+                    src="/assets/couple_img.jpeg"
+                    alt="Shivani and Piyush"
+                    fill
+                    sizes="60vw"
+                    className="object-cover opacity-90"
+                  />
+                </div>
+              </figure>
+              <h1 className="font-script text-[clamp(2rem,10vw,5rem)] leading-[0.9] text-[#60463f]">
                 Shivani
               </h1>
-              <div className="mt-4 text-sm italic leading-6 text-[#8a7163]">
-                <p>Daughter of a loving family</p>
-                <p>Profession to be announced</p>
+              <div className="mt-2 text-md italic leading-6 text-[#8a7163]">
+                <p>Daughter of Subhash Gupta &amp; Kavita Gupta</p>
               </div>
-              <p className="my-4 font-script text-4xl italic text-[#ad8167]">
+              <p className="my-1 font-script text-3xl italic text-[#ad8167]">
                 &amp;
               </p>
-              <h2 className="font-script text-[clamp(3.6rem,15vw,6rem)] leading-[0.9] text-[#60463f]">
+              <h2 className="font-script text-[clamp(2rem,10vw,5rem)] leading-[0.9] text-[#60463f]">
                 Piyush
               </h2>
-              <div className="mt-4 text-sm italic leading-6 text-[#8a7163]">
-                <p>Son of a loving family</p>
-                <p>Profession to be announced</p>
-              </div>
-              <div className="story-garden mt-8" aria-hidden="true">
-                ✿　❧　✿
+              <div className="mt-2 text-md italic leading-6 text-[#8a7163]">
+                <p>Son of </p>
               </div>
             </section>
 
@@ -335,115 +332,124 @@ export default function Home() {
             </section>
 
             <section
-              className="story-section date-section text-center"
+              className={`story-section date-section text-center ${
+                dateRevealed ? "date-revealed" : ""
+              }`}
               id="date"
             >
-              <p className="section-kicker">Mark the Date</p>
-              <h2 className="section-title">Scratch to reveal</h2>
-              <ScratchDate
-                revealed={dateRevealed}
-                onReveal={() => setDateRevealed(true)}
-              />
-              <div
-                aria-hidden={!dateRevealed}
-                className={`mx-auto mt-2 w-52 self-center transition-opacity duration-[3000ms] ease-in-out ${
-                  dateRevealed ? "opacity-100" : "pointer-events-none opacity-0"
-                }`}
-              >
-                <div className="overflow-hidden rounded-2xl border border-[#e4c9ba] bg-[#fffaf6] shadow-[0_12px_30px_rgba(99,69,53,0.1)]">
-                  <svg
-                    className="block h-auto w-full"
-                    viewBox="0 0 160 112"
-                    role="img"
-                    aria-label="January 2027 calendar with January 25 marked as the wedding day"
-                    fontFamily="Georgia, 'Times New Roman', serif"
-                  >
-                    <rect
-                      x="4"
-                      y="4"
-                      width="152"
-                      height="104"
-                      rx="12"
-                      fill="#fffaf7"
-                      stroke="#e8c9c0"
-                    />
-                    <text
-                      x="80"
-                      y="26"
-                      fill="#610000"
-                      fontSize="11"
-                      fontWeight="700"
-                      textAnchor="middle"
-                    >
-                      Jan, 2027
-                    </text>
-                    {["M", "T", "W", "T", "F", "S", "S"].map((day, index) => (
-                      <text
-                        key={`weekday-${index}`}
-                        x={22 + index * 19.3}
-                        y="45"
-                        fill="#a83232"
-                        fontSize="7"
-                        fontWeight="700"
-                        textAnchor="middle"
+              <h2 className="section-title">Scratch to reveal Date</h2>
+              <div className="date-scratch-slot">
+                <ScratchDate
+                  revealed={dateRevealed}
+                  onReveal={() => setDateRevealed(true)}
+                />
+              </div>
+              {dateRevealed && (
+                <div className="date-reveal-details">
+                  <WeddingCountdown />
+                  <div className="date-calendar mx-auto mt-2 w-52 self-center">
+                    <div className="overflow-hidden rounded-2xl border border-[#e4c9ba] bg-[#fffaf6] shadow-[0_12px_30px_rgba(99,69,53,0.1)]">
+                      <svg
+                        className="block h-auto w-full"
+                        viewBox="0 0 160 112"
+                        role="img"
+                        aria-label="January 2027 calendar with January 25 marked as the wedding day"
+                        fontFamily="Georgia, 'Times New Roman', serif"
                       >
-                        {day}
-                      </text>
-                    ))}
-                    {Array.from({ length: 35 }, (_, index) => {
-                      const date = index - 3;
-                      if (date < 1 || date > 31) return null;
-
-                      const column = index % 7;
-                      const row = Math.floor(index / 7);
-                      const x = 22 + column * 19.3;
-                      const y = 58 + row * 9.5;
-
-                      return date === 25 ? (
-                        <g key={date}>
-                          <circle cx={x} cy={y - 2} r="6.5" fill="#a83232" />
-                          <text
-                            x={x}
-                            y={y + 1}
-                            fill="#fffaf7"
-                            fontSize="7"
-                            fontWeight="700"
-                            textAnchor="middle"
-                          >
-                            {date}
-                          </text>
-                        </g>
-                      ) : (
+                        <rect
+                          x="4"
+                          y="4"
+                          width="152"
+                          height="104"
+                          rx="12"
+                          fill="#fffaf7"
+                          stroke="#e8c9c0"
+                        />
                         <text
-                          key={date}
-                          x={x}
-                          y={y + 1}
-                          fill="#493a36"
-                          fontSize="7"
+                          x="80"
+                          y="26"
+                          fill="#610000"
+                          fontSize="11"
+                          fontWeight="700"
                           textAnchor="middle"
                         >
-                          {date}
+                          Jan, 2027
                         </text>
-                      );
-                    })}
-                  </svg>
+                        {["M", "T", "W", "T", "F", "S", "S"].map(
+                          (day, index) => (
+                            <text
+                              key={`weekday-${index}`}
+                              x={22 + index * 19.3}
+                              y="45"
+                              fill="#a83232"
+                              fontSize="7"
+                              fontWeight="700"
+                              textAnchor="middle"
+                            >
+                              {day}
+                            </text>
+                          ),
+                        )}
+                        {Array.from({ length: 35 }, (_, index) => {
+                          const date = index - 3;
+                          if (date < 1 || date > 31) return null;
+
+                          const column = index % 7;
+                          const row = Math.floor(index / 7);
+                          const x = 22 + column * 19.3;
+                          const y = 58 + row * 9.5;
+
+                          return date === 25 ? (
+                            <g key={date}>
+                              <circle
+                                cx={x}
+                                cy={y - 2}
+                                r="6.5"
+                                fill="#a83232"
+                              />
+                              <text
+                                x={x}
+                                y={y + 1}
+                                fill="#fffaf7"
+                                fontSize="7"
+                                fontWeight="700"
+                                textAnchor="middle"
+                              >
+                                {date}
+                              </text>
+                            </g>
+                          ) : (
+                            <text
+                              key={date}
+                              x={x}
+                              y={y + 1}
+                              fill="#493a36"
+                              fontSize="7"
+                              textAnchor="middle"
+                            >
+                              {date}
+                            </text>
+                          );
+                        })}
+                      </svg>
+                    </div>
+                    <a
+                      className="mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-xl bg-[#4285F4] px-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#3367D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3367D6]"
+                      href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Shivani%20%26%20Piyush%20Wedding&dates=20270125/20270126"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        className="size-4 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                      >
+                        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+                      </svg>
+                      Add to Google Calendar
+                    </a>
+                  </div>
                 </div>
-                <a
-                  className="mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-xl bg-[#4285F4] px-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#3367D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3367D6]"
-                  href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Shivani%20%26%20Piyush%20Wedding&dates=20270125/20270126"
-                  tabIndex={dateRevealed ? 0 : -1}
-                >
-                  <svg
-                    aria-hidden="true"
-                    className="size-4 shrink-0"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
-                  </svg>
-                  Add to Google Calendar
-                </a>
-              </div>
+              )}
             </section>
 
             <section className="story-section text-center" id="countdown">
@@ -555,7 +561,7 @@ export default function Home() {
                 </div>
               ) : (
                 <form
-                  className="rsvp-form mx-auto mt-7 max-w-md space-y-4 text-left"
+                  className="rsvp-form mx-auto mt-7 grid max-w-md grid-cols-2 gap-2 text-left"
                   onSubmit={submitRsvp}
                 >
                   <label className="form-label">
@@ -604,24 +610,24 @@ export default function Home() {
                       ))}
                     </select>
                   </label>
-                  <label className="form-label">
+                  <label className="form-label col-span-2">
                     A note for the couple{" "}
                     <span className="font-normal text-[#9a816d]">
                       (optional)
                     </span>
                     <textarea
-                      className="form-control min-h-24 resize-y"
+                      className="form-control min-h-[3.5rem] resize-none"
                       name="message"
                       placeholder="Share a note or dietary request"
                     />
                   </label>
                   <button
-                    className="save-date-button w-full rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#fff9ef]"
+                    className="save-date-button col-span-2 w-full rounded-full px-6 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#fff9ef]"
                     type="submit"
                   >
                     Send RSVP
                   </button>
-                  <p className="text-center text-[11px] text-[#9a816d]">
+                  <p className="col-span-2 text-center text-[11px] text-[#9a816d]">
                     RSVP preview only — responses are not transmitted or stored.
                   </p>
                 </form>
