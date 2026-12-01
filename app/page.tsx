@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, PointerEvent } from "react";
 
@@ -621,48 +620,16 @@ export default function Home() {
           </div>
         </>
       ) : (
-        <div className="relative z-10 flex min-h-dvh w-full flex-col items-center px-6 text-center">
-          <div className="cover-card relative flex min-h-dvh w-full max-w-sm flex-col items-center px-8 pt-[max(6rem,9vh)] pb-6">
-            <span className="flex flex-col items-center">
-              <span className="cover-ganesha-frame relative flex size-24 items-center justify-center overflow-hidden rounded-full p-2">
-                <Image
-                  src="/assets/ganesh.png"
-                  alt="Lord Ganesha"
-                  width={128}
-                  height={128}
-                  priority
-                  className="size-full object-contain mix-blend-multiply"
-                />
-              </span>
-              <span className="mt-2 text-sm font-semibold tracking-[0.12em] text-[#8b261f]">
-                ॥ श्री गणेशाय नमः ॥
-              </span>
-            </span>
-            <Image
-              src="/assets/couple_photo.png"
-              alt="Shivani and Piyush"
-              width={112}
-              height={128}
-              sizes="112px"
-              className="mt-4 h-80 w-60 rounded-xl border border-[#c89543] object-cover opacity-80 shadow-sm"
-            />
-            <span className="mt-3 flex flex-1 flex-col items-center">
-              <span className="font-script text-3xl leading-none text-[#70231e]">
-                Shivani &amp; Piyush
-              </span>
-              <span className="my-1 h-px w-20 bg-[#c89543]" />
-              <span className="mt-5 text-xl uppercase tracking-[0.3em] text-[#895b38]">
-                25 January 2027
-              </span>
-              <button
-                type="button"
-                onClick={openInvitation}
-                className="cover-open-button group mt-5 inline-flex items-center gap-2 rounded-full border border-[#d6aa59] bg-[#8b261f] px-8 py-3.5 text-sm font-semibold tracking-[0.12em] text-[#fff7e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c89543]"
-              >
-                Tap to Open
-              </button>
-            </span>
-          </div>
+        <div className="landing-controls  ">
+          <button
+            type="button"
+            onClick={openInvitation}
+            aria-label="Tap to open the full wedding invitation"
+            className="landing-open-button"
+          >
+            <span>Tap to</span>
+            <span>Open</span>
+          </button>
         </div>
       )}
     </main>
