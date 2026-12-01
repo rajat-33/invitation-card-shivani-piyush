@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, PointerEvent } from "react";
 
@@ -248,7 +249,11 @@ export default function Home() {
   }
 
   return (
-    <main className="invitation-page relative min-h-dvh w-full text-[#493a36]">
+    <main
+      className={`invitation-page relative min-h-dvh w-full text-[#493a36] ${
+        isOpen ? "" : "landing-page"
+      }`}
+    >
       <div className="invitation-glow absolute inset-0" aria-hidden="true" />
       <div className="floral-orb floral-orb-one" aria-hidden="true" />
       <div className="floral-orb floral-orb-two" aria-hidden="true" />
@@ -616,34 +621,49 @@ export default function Home() {
           </div>
         </>
       ) : (
-        <button
-          type="button"
-          onClick={openInvitation}
-          className="relative z-10 flex min-h-dvh w-full flex-col items-center justify-center px-6 py-12 text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-10px] focus-visible:outline-[#a77e5e]"
-          aria-label="Tap to open Shivani and Piyush's wedding invitation"
-        >
-          <span className="mb-6 text-[10px] uppercase tracking-[0.42em] text-[#8f7767]">
-            A celebration of love
-          </span>
-          <span className="cover-card relative flex w-full max-w-sm flex-col items-center px-8 py-14 sm:py-16">
-            <span className="cover-emblem flex h-24 w-24 items-center justify-center rounded-full text-4xl text-[#aa8060]">
-              ✦
+        <div className="relative z-10 flex min-h-dvh w-full flex-col items-center px-6 text-center">
+          <div className="cover-card relative flex min-h-dvh w-full max-w-sm flex-col items-center px-8 pt-[max(6rem,9vh)] pb-6">
+            <span className="flex flex-col items-center">
+              <span className="cover-ganesha-frame relative flex size-24 items-center justify-center overflow-hidden rounded-full p-2">
+                <Image
+                  src="/assets/ganesh.png"
+                  alt="Lord Ganesha"
+                  width={128}
+                  height={128}
+                  priority
+                  className="size-full object-contain mix-blend-multiply"
+                />
+              </span>
+              <span className="mt-2 text-sm font-semibold tracking-[0.12em] text-[#8b261f]">
+                ॥ श्री गणेशाय नमः ॥
+              </span>
             </span>
-            <span className="mt-9 font-script text-[clamp(2.5rem,10vw,4rem)] leading-none text-[#60463f]">
-              Shivani &amp; Piyush
+            <Image
+              src="/assets/couple_photo.png"
+              alt="Shivani and Piyush"
+              width={112}
+              height={128}
+              sizes="112px"
+              className="mt-4 h-80 w-60 rounded-xl border border-[#c89543] object-cover opacity-80 shadow-sm"
+            />
+            <span className="mt-3 flex flex-1 flex-col items-center">
+              <span className="font-script text-3xl leading-none text-[#70231e]">
+                Shivani &amp; Piyush
+              </span>
+              <span className="my-1 h-px w-20 bg-[#c89543]" />
+              <span className="mt-5 text-xl uppercase tracking-[0.3em] text-[#895b38]">
+                25 January 2027
+              </span>
+              <button
+                type="button"
+                onClick={openInvitation}
+                className="cover-open-button group mt-5 inline-flex items-center gap-2 rounded-full border border-[#d6aa59] bg-[#8b261f] px-8 py-3.5 text-sm font-semibold tracking-[0.12em] text-[#fff7e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c89543]"
+              >
+                Tap to Open
+              </button>
             </span>
-            <span className="my-6 h-px w-20 bg-[#b99a7c]" />
-            <span className="font-script text-3xl italic text-[#8a6e5f]">
-              Tap to Open
-            </span>
-            <span className="mt-5 text-[10px] uppercase tracking-[0.3em] text-[#967b69]">
-              25 January 2027
-            </span>
-          </span>
-          <span className="mt-8 text-[10px] uppercase tracking-[0.28em] text-[#8f7767]">
-            An invitation made with love
-          </span>
-        </button>
+          </div>
+        </div>
       )}
     </main>
   );
