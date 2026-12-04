@@ -43,7 +43,8 @@ const celebrationConfetti = Array.from({ length: 100 }, (_, index) => {
   const waveOffset = wave === 0 ? 0 : linePosition * 1.5;
   const lift = 8 + (directionIndex % 5) * 1.3;
   const fall = 38 + (directionIndex % 5) * 3;
-  const spin = (directionIndex % 2 === 0 ? 1 : -1) * (180 + (directionIndex % 5) * 55);
+  const spin =
+    (directionIndex % 2 === 0 ? 1 : -1) * (180 + (directionIndex % 5) * 55);
 
   return {
     style: {
@@ -422,11 +423,54 @@ function WeddingEventList({ events }: { events: WeddingEvent[] }) {
 }
 
 export default function Home() {
+  const audioRef = useRef<HTMLAudioElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isLandingImageLoaded, setIsLandingImageLoaded] = useState(false);
   const [curtainsVisible, setCurtainsVisible] = useState(false);
   const [curtainsOpened, setCurtainsOpened] = useState(false);
   const [dateRevealed, setDateRevealed] = useState(false);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.currentTime = 0;
+    let isAttemptingPlayback = false;
+    let hasStartedPlayback = false;
+
+    function removePlaybackListeners() {
+      window.removeEventListener("pointerdown", tryPlayAudio);
+      window.removeEventListener("keydown", tryPlayAudio);
+    }
+
+    function tryPlayAudio() {
+      if (isAttemptingPlayback || hasStartedPlayback) return;
+      isAttemptingPlayback = true;
+
+      void audio
+        .play()
+        .then(() => {
+          hasStartedPlayback = true;
+          removePlaybackListeners();
+        })
+        .catch((error: unknown) => {
+          isAttemptingPlayback = false;
+          if (
+            error instanceof DOMException &&
+            error.name === "NotAllowedError"
+          ) {
+            return;
+          }
+          console.error("Failed to play wedding audio:", error);
+        });
+    }
+
+    window.addEventListener("pointerdown", tryPlayAudio);
+    window.addEventListener("keydown", tryPlayAudio);
+    tryPlayAudio();
+
+    return removePlaybackListeners;
+  }, []);
 
   useEffect(() => {
     const image = new window.Image();
@@ -454,6 +498,15 @@ export default function Home() {
         isOpen ? "" : "landing-page"
       } ${!isOpen && !isLandingImageLoaded ? "landing-loading" : ""}`}
     >
+      <audio
+        ref={audioRef}
+        src="/assets/dinShagnaDaSong.mp3"
+        autoPlay
+        loop
+        preload="auto"
+        className="hidden"
+        aria-hidden="true"
+      />
       {isOpen && (
         <>
           <div
