@@ -474,7 +474,7 @@ export default function Home() {
     }
 
     function tryPlayAudio() {
-      if (isAttemptingPlayback || hasStartedPlayback) return;
+      if (!audio || isAttemptingPlayback || hasStartedPlayback) return;
       isAttemptingPlayback = true;
 
       void audio
