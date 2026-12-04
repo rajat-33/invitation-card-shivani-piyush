@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Great Vibes";
+  src: url("/fonts/GreatVibes-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   --background: #fff5e7;
@@ -188,8 +196,8 @@ body {
 }
 
 .font-script {
-  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
-  font-weight: 500;
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
   letter-spacing: 0.015em;
 }
 
@@ -292,8 +300,9 @@ body {
   margin-top: 0.8rem;
   color: #70251f;
   font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
-  font-size: clamp(1.5rem, 5vh, 2.5rem);
+  font-size: 1.875rem;
   font-style: italic;
+  font-weight: 700;
   line-height: 1.1;
 }
 
@@ -306,7 +315,6 @@ body {
   left: 0;
   width: 100%;
   margin: 0;
-  font-size: clamp(1rem, 3.5vh, 2rem);
 }
 
 .date-revealed .date-scratch-slot {
@@ -662,7 +670,11 @@ body {
   overflow: hidden;
   padding-block: clamp(1rem, 3vh, 1.5rem);
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(224, 155, 119, 0.13), transparent 58%),
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(224, 155, 119, 0.13),
+      transparent 58%
+    ),
     rgba(255, 250, 244, 0.78);
   transition:
     transform 220ms ease,
@@ -700,11 +712,11 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  border: 1px solid rgba(152, 47, 36, 0.18);
+  border: 1px solid #2668be;
   border-radius: 999px;
-  background: #fff4e8;
+  background: #2668be;
   padding: 0.65rem 1rem;
-  color: #8f382d;
+  color: #fff;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.025em;
@@ -729,10 +741,10 @@ body {
 }
 
 .venue-map-link:hover {
-  background: #8f2f25;
-  color: #fff9ef;
-  border-color: #8f2f25;
-  box-shadow: 0 6px 16px rgba(143, 47, 37, 0.2);
+  background: #1d5195;
+  color: #fff;
+  border-color: #1d5195;
+  box-shadow: 0 6px 16px rgba(38, 104, 190, 0.25);
   transform: translateY(-1px);
 }
 
@@ -745,7 +757,7 @@ body {
 }
 
 .venue-map-link:focus-visible {
-  outline: 2px solid #8d765f;
+  outline: 2px solid #2668be;
   outline-offset: 3px;
 }
 
@@ -840,12 +852,10 @@ body {
 
   .date-section > .section-title {
     top: 0.75rem;
-    font-size: clamp(0.9rem, 3vh, 1.2rem);
   }
 
   .section-title {
     margin-top: 0.2rem;
-    font-size: clamp(1.2rem, 4vh, 1.6rem);
   }
 
   .date-section .scratch-card {
@@ -961,6 +971,11 @@ body {
 }
 
 @media (min-width: 640px) {
+  body,
+  body * {
+    font-family: "Great Vibes", cursive !important;
+  }
+
   .scratch-card {
     width: min(30vw, 290px);
   }

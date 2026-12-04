@@ -498,7 +498,7 @@ export default function Home() {
         isOpen ? "" : "landing-page"
       } ${!isOpen && !isLandingImageLoaded ? "landing-loading" : ""}`}
     >
-      <audio
+      {/* <audio
         ref={audioRef}
         src="/assets/dinShagnaDaSong.mp3"
         autoPlay
@@ -506,7 +506,7 @@ export default function Home() {
         preload="auto"
         className="hidden"
         aria-hidden="true"
-      />
+      /> */}
       {isOpen && (
         <>
           <div
@@ -525,9 +525,9 @@ export default function Home() {
               className="story-section intro-section text-center"
               id="couple"
             >
-              <p className="font-script text-2xl italic text-[#80690a] mb-4">
+              <h1 className="font-script text-3xl italic text-[#80690a] mb-4">
                 We&apos;re getting married!
-              </p>
+              </h1>
               <figure className="mb-5 rounded-2xl border-2 border-[#b58b70] bg-[#fff5e7] p-2 shadow-lg">
                 <div className="relative h-[35vh] w-[60vw] overflow-hidden rounded-xl">
                   <Image
@@ -539,7 +539,7 @@ export default function Home() {
                   />
                 </div>
               </figure>
-              <h1 className="font-script text-[clamp(2rem,10vw,5rem)] leading-[0.9] text-[#60463f]">
+              <h1 className="font-script text-[clamp(2rem,12vw,5rem)] leading-[0.9] text-[#60463f]">
                 Shivani
               </h1>
               <div className="mt-2 text-md italic leading-6 text-[#8a7163]">
@@ -752,21 +752,18 @@ export default function Home() {
                       aria-label={`View ${venue.nameLines.join(" ")} on Google Maps (opens in a new tab)`}
                     >
                       <span className="venue-map-link-label">
-                        <svg
+                        <Image
+                          src="/assets/gmapLogo.png"
+                          alt=""
                           aria-hidden="true"
-                          className="size-5 shrink-0"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          viewBox="0 0 24 24"
-                        >
-                          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                          <circle cx="12" cy="10" r="2.5" />
-                        </svg>
-                        <span>View location on Maps</span>
+                          width={20}
+                          height={20}
+                          className="size-5 shrink-0 object-contain"
+                        />
+                        <span>View location on map</span>
                       </span>
                       <span aria-hidden="true" className="venue-map-arrow">
-                        ↗
+                        →
                       </span>
                     </a>
                   </article>
