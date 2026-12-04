@@ -363,11 +363,97 @@ body {
   from {
     opacity: 0;
     transform: translateY(0.75rem);
+    visibility: hidden;
   }
 
   to {
     opacity: 1;
     transform: translateY(0);
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #welcome:not(.is-focused) > *,
+  #date:not(.is-focused) > *,
+  #events:not(.is-focused) > *,
+  #events-wedding-day:not(.is-focused) > *,
+  #venue:not(.is-focused) > * {
+    visibility: hidden;
+  }
+
+  #welcome.is-focused > *,
+  #date.is-focused > *,
+  #events.is-focused > *,
+  #events-wedding-day.is-focused > *,
+  #venue.is-focused > * {
+    visibility: visible;
+  }
+
+  #welcome.is-focused > *,
+  #date.is-focused > .section-title,
+  #date.is-focused > .date-scratch-slot,
+  #events.is-focused .event-section-heading,
+  #events.is-focused .event-date-heading,
+  #events.is-focused .event-item,
+  #events-wedding-day.is-focused .event-section-heading,
+  #events-wedding-day.is-focused .event-date-heading,
+  #events-wedding-day.is-focused .event-item,
+  #venue.is-focused .section-kicker,
+  #venue.is-focused .section-title,
+  #venue.is-focused .venue-card {
+    animation: intro-content-reveal 1s ease-in both;
+  }
+
+  #welcome.is-focused > :nth-child(2) {
+    animation-delay: 200ms;
+  }
+
+  #welcome.is-focused > :nth-child(3) {
+    animation-delay: 400ms;
+  }
+
+  #welcome.is-focused > :nth-child(4) {
+    animation-delay: 600ms;
+  }
+
+  #date.is-focused > .date-scratch-slot {
+    animation-delay: 200ms;
+  }
+
+  #events.is-focused .event-date-group:nth-child(1) .event-date-heading,
+  #events-wedding-day.is-focused .event-date-heading {
+    animation-delay: 200ms;
+  }
+
+  #events.is-focused .event-date-group:nth-child(1) .event-item:nth-child(1),
+  #events-wedding-day.is-focused .event-item:nth-child(1) {
+    animation-delay: 400ms;
+  }
+
+  #events.is-focused .event-date-group:nth-child(2) .event-date-heading {
+    animation-delay: 600ms;
+  }
+
+  #events.is-focused .event-date-group:nth-child(2) .event-item:nth-child(1),
+  #events-wedding-day.is-focused .event-item:nth-child(2) {
+    animation-delay: 800ms;
+  }
+
+  #events.is-focused .event-date-group:nth-child(2) .event-item:nth-child(2) {
+    animation-delay: 1000ms;
+  }
+
+  #venue.is-focused .section-title {
+    animation-delay: 200ms;
+  }
+
+  #venue.is-focused .venue-card:nth-child(1) {
+    animation-delay: 400ms;
+  }
+
+  #venue.is-focused .venue-card:nth-child(2) {
+    animation-delay: 600ms;
   }
 }
 

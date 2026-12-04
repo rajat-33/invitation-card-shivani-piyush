@@ -429,6 +429,36 @@ export default function Home() {
   const [curtainsVisible, setCurtainsVisible] = useState(false);
   const [curtainsOpened, setCurtainsOpened] = useState(false);
   const [dateRevealed, setDateRevealed] = useState(false);
+  const [focusedSections, setFocusedSections] = useState<Set<string>>(
+    () => new Set(),
+  );
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const sections = document.querySelectorAll<HTMLElement>(
+      "#welcome, #date, #events, #events-wedding-day, #venue",
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting || entry.intersectionRatio < 0.75) continue;
+
+          observer.unobserve(entry.target);
+          setFocusedSections((current) => {
+            if (current.has(entry.target.id)) return current;
+            const next = new Set(current);
+            next.add(entry.target.id);
+            return next;
+          });
+        }
+      },
+      { threshold: 0.75 },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [isOpen]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -490,10 +520,7 @@ export default function Home() {
     if (audio?.paused) {
       audio.currentTime = 0;
       void audio.play().catch((error: unknown) => {
-        if (
-          error instanceof DOMException &&
-          error.name === "NotAllowedError"
-        ) {
+        if (error instanceof DOMException && error.name === "NotAllowedError") {
           return;
         }
         console.error("Failed to play wedding audio:", error);
@@ -576,7 +603,12 @@ export default function Home() {
               </div>
             </section>
 
-            <section className="story-section text-center" id="welcome">
+            <section
+              className={`story-section text-center ${
+                focusedSections.has("welcome") ? "is-focused" : ""
+              }`}
+              id="welcome"
+            >
               <p className="section-kicker">With joyful hearts</p>
               <h2 className="section-title">A note for our loved ones</h2>
               <p className="mx-auto mt-5 max-w-lg font-serif text-lg leading-8 text-[#745c50]">
@@ -592,10 +624,10 @@ export default function Home() {
             <section
               className={`story-section date-section text-center ${
                 dateRevealed ? "date-revealed" : ""
-              }`}
+              } ${focusedSections.has("date") ? "is-focused" : ""}`}
               id="date"
             >
-              <h2 className="section-title">Scratch to reveal Date</h2>
+              <h2 className="section-title">Scratch to Reveal Date</h2>
               <div className="date-scratch-slot">
                 <ScratchDate
                   revealed={dateRevealed}
@@ -729,24 +761,39 @@ export default function Home() {
             </section>
             */}
 
-            <section className="story-section" id="events">
+            <section
+              className={`story-section ${
+                focusedSections.has("events") ? "is-focused" : ""
+              }`}
+              id="events"
+            >
               <div className="event-section-heading w-full text-center">
                 <h2 className="section-title">Events Timeline</h2>
               </div>
               <WeddingEventList events={weddingEvents.slice(0, 3)} />
             </section>
 
-            <section className="story-section" id="events-wedding-day">
+            <section
+              className={`story-section ${
+                focusedSections.has("events-wedding-day") ? "is-focused" : ""
+              }`}
+              id="events-wedding-day"
+            >
               <div className="event-section-heading w-full text-center">
                 <h2 className="section-title">Wedding Day</h2>
               </div>
               <WeddingEventList events={weddingEvents.slice(3)} />
             </section>
 
-            <section className="story-section text-center" id="venue">
+            <section
+              className={`story-section text-center ${
+                focusedSections.has("venue") ? "is-focused" : ""
+              }`}
+              id="venue"
+            >
               <div className="event-section-heading w-full text-center">
                 <p className="section-kicker">Find your way to us</p>
-                <h2 className="section-title mb-2">The venue</h2>
+                <h2 className="section-title mb-2">Venue</h2>
               </div>
               <div className="venue-list mx-auto grid w-full max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
                 {weddingVenues.map((venue) => (
