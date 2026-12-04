@@ -29,6 +29,12 @@ body {
   overflow-x: clip;
 }
 
+html {
+  overscroll-behavior-y: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: y mandatory;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -40,7 +46,6 @@ body {
   width: 100%;
   max-width: 100vw;
   overflow-x: clip;
-  overflow-y: clip;
   background: linear-gradient(145deg, #fff8ec 0%, #f8e8d0 50%, #f2ddc7 100%);
 }
 
@@ -230,19 +235,16 @@ body {
   width: 100%;
   max-width: none;
   padding: 0;
-  height: 100dvh;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  scroll-behavior: smooth;
-  scroll-snap-type: y mandatory;
+  height: auto;
+  overflow: visible;
 }
 
 .story-section {
   position: relative;
   display: flex;
   width: 100%;
-  min-height: 100svh;
-  height: 100svh;
+  min-height: 100vh;
+  height: 100vh;
   overflow: hidden;
   scroll-snap-align: start;
   scroll-snap-stop: always;
@@ -258,7 +260,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .invitation-scroll {
+  html {
     scroll-behavior: auto;
   }
 }
@@ -286,7 +288,102 @@ body {
 }
 
 .intro-section {
+  isolation: isolate;
   padding-top: clamp(0.5rem, 2vh, 1.5rem);
+  background-image: none;
+}
+
+.intro-section::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: url("/assets/border3.png") center / 100% 100% no-repeat;
+  content: "";
+  opacity: 0;
+  animation: intro-border-reveal 800ms ease-out both;
+  pointer-events: none;
+}
+
+.intro-section > * {
+  position: relative;
+  z-index: 1;
+}
+
+.intro-sequence-header,
+.intro-sequence-photo,
+.intro-sequence-shivani,
+.intro-sequence-shivani-family,
+.intro-sequence-ampersand,
+.intro-sequence-piyush,
+.intro-sequence-piyush-family {
+  animation: intro-content-reveal 1s ease-in both;
+}
+
+.intro-sequence-header {
+  animation-delay: 800ms;
+}
+
+.intro-sequence-photo {
+  animation-delay: 2200ms;
+}
+
+.intro-sequence-shivani {
+  animation-delay: 3500ms;
+}
+
+.intro-sequence-shivani-family {
+  animation-delay: 4000ms;
+}
+
+.intro-sequence-ampersand {
+  animation-delay: 5500ms;
+}
+
+.intro-sequence-piyush {
+  animation-delay: 7000ms;
+}
+
+.intro-sequence-piyush-family {
+  animation-delay: 7500ms;
+}
+
+@keyframes intro-border-reveal {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes intro-content-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-section::before,
+  .intro-sequence-header,
+  .intro-sequence-photo,
+  .intro-sequence-shivani,
+  .intro-sequence-shivani-family,
+  .intro-sequence-ampersand,
+  .intro-sequence-piyush,
+  .intro-sequence-piyush-family {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .section-kicker {
@@ -994,7 +1091,7 @@ body {
   top: 0;
   bottom: 0;
   width: 50%;
-  transition: transform 1.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 4s ease-out;
   /* will-change: transform; */
 }
 

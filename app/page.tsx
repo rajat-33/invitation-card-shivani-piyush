@@ -486,6 +486,20 @@ export default function Home() {
   }, []);
 
   function openInvitation() {
+    const audio = audioRef.current;
+    if (audio?.paused) {
+      audio.currentTime = 0;
+      void audio.play().catch((error: unknown) => {
+        if (
+          error instanceof DOMException &&
+          error.name === "NotAllowedError"
+        ) {
+          return;
+        }
+        console.error("Failed to play wedding audio:", error);
+      });
+    }
+
     setIsOpen(true);
     setCurtainsVisible(true);
     window.setTimeout(() => setCurtainsOpened(true), 120);
@@ -498,7 +512,7 @@ export default function Home() {
         isOpen ? "" : "landing-page"
       } ${!isOpen && !isLandingImageLoaded ? "landing-loading" : ""}`}
     >
-      {/* <audio
+      <audio
         ref={audioRef}
         src="/assets/dinShagnaDaSong.mp3"
         autoPlay
@@ -506,7 +520,7 @@ export default function Home() {
         preload="auto"
         className="hidden"
         aria-hidden="true"
-      /> */}
+      />
       {isOpen && (
         <>
           <div
@@ -525,10 +539,10 @@ export default function Home() {
               className="story-section intro-section text-center"
               id="couple"
             >
-              <h1 className="font-script text-3xl italic text-[#80690a] mb-4">
+              <h1 className="intro-sequence-header font-script text-3xl italic text-[#80690a] mb-4">
                 We&apos;re getting married!
               </h1>
-              <figure className="mb-5 rounded-2xl border-2 border-[#b58b70] bg-[#fff5e7] p-2 shadow-lg">
+              <figure className="intro-sequence-photo mb-5 rounded-2xl border-2 border-[#b58b70] bg-[#fff5e7] p-2 shadow-lg">
                 <div className="relative h-[35vh] w-[60vw] overflow-hidden rounded-xl">
                   <Image
                     src="/assets/couple_img.jpeg"
@@ -539,20 +553,26 @@ export default function Home() {
                   />
                 </div>
               </figure>
-              <h1 className="font-script text-[clamp(2rem,12vw,5rem)] leading-[0.9] text-[#60463f]">
+              <h1 className="intro-sequence-shivani font-script text-[clamp(2rem,12vw,5rem)] leading-[0.9] text-[#60463f]">
                 Shivani
               </h1>
-              <div className="mt-2 text-md italic leading-6 text-[#8a7163]">
-                <p>Daughter of Subhash Gupta &amp; Kavita Gupta</p>
+              <div className="intro-sequence-shivani-family mt-2 text-md italic leading-6 text-[#8a7163]">
+                <p>
+                  <span>Daughter</span>
+                  <span>&nbsp;of Subhash Gupta &amp; Kavita Gupta</span>
+                </p>
               </div>
-              <p className="my-1 font-script text-3xl italic text-[#ad8167]">
+              <p className="intro-sequence-ampersand my-1 font-script text-3xl italic text-[#ad8167]">
                 &amp;
               </p>
-              <h2 className="font-script text-[clamp(2rem,10vw,5rem)] leading-[0.9] text-[#60463f]">
+              <h2 className="intro-sequence-piyush font-script text-[clamp(2rem,10vw,5rem)] leading-[0.9] text-[#60463f]">
                 Piyush
               </h2>
-              <div className="mt-2 text-md italic leading-6 text-[#8a7163]">
-                <p>Son of </p>
+              <div className="intro-sequence-piyush-family mt-2 text-md italic leading-6 text-[#8a7163]">
+                <p>
+                  <span>Son</span>
+                  <span>&nbsp;of</span>
+                </p>
               </div>
             </section>
 
