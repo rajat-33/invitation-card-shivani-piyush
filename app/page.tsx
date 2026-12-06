@@ -28,8 +28,8 @@ type WeddingEvent = {
   date: string;
   name: string;
   venue: string;
+  note: string;
   time?: string;
-  icon: string;
 };
 
 const weddingEvents: WeddingEvent[] = [
@@ -37,35 +37,36 @@ const weddingEvents: WeddingEvent[] = [
     date: "23 Jan, 2027",
     name: "Mehendi",
     venue: "Balaji Residency",
-    icon: "❋",
+    time: "To be announced",
+    note: "A joyful afternoon of henna, music, and family blessings.",
   },
   {
     date: "24 Jan, 2027",
     name: "Maayra",
     venue: "BIKA Banquet",
     time: "11:30 AM",
-    icon: "✿",
+    note: "A heartfelt gathering filled with blessings and warm wishes.",
   },
   {
     date: "24 Jan, 2027",
     name: "Sangeet",
     venue: "BIKA Banquet",
     time: "6:00 PM",
-    icon: "♫",
+    note: "An evening of music, dancing, and unforgettable memories.",
   },
   {
     date: "25 Jan, 2027",
     name: "Phuloon ki Holi",
     venue: "BIKA Banquet",
     time: "9:00 AM",
-    icon: "✿",
+    note: "Celebrate with flowers, colors, and joyful traditions.",
   },
   {
     date: "25 Jan, 2027",
     name: "Varmala",
     venue: "BIKA Banquet Hall A3",
     time: "6:30 PM",
-    icon: "♥",
+    note: "Join us for the moment we begin our forever together.",
   },
 ];
 
@@ -261,96 +262,75 @@ function WeddingCountdown() {
 }
 
 function WeddingEventList({ events }: { events: WeddingEvent[] }) {
-  const eventsByDate = events.reduce((groups, event) => {
-    const dateEvents = groups.get(event.date);
-    if (dateEvents) {
-      dateEvents.push(event);
-    } else {
-      groups.set(event.date, [event]);
-    }
-    return groups;
-  }, new Map<string, WeddingEvent[]>());
-
   return (
     <div className="event-timeline">
-      {[...eventsByDate].map(([date, dateEvents]) => (
-        <div className="event-date-group" key={date}>
-          <h3 className="event-date-heading scroll-reveal">{date}</h3>
-          <div className="event-list">
-            {dateEvents.map((event) => (
-              <article
-                className="event-item"
-                key={`${event.date}-${event.name}`}
-              >
-                <span className="event-marker" aria-hidden="true">
-                  {event.icon}
-                </span>
-                <div className="event-copy">
-                  <h4 className="font-script text-3xl text-[#60463f] scroll-reveal">
-                    {event.name}
-                  </h4>
-                  <div className="event-media-row mt-1">
-                    <div className="event-illustration relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-lg border border-[#c89543]/60 shadow-sm sm:w-28">
-                      <Image
-                        src={
-                          event.name === "Mehendi"
-                            ? "/assets/mehendi.png"
-                            : "/assets/placeholder.png"
-                        }
-                        alt={
-                          event.name === "Mehendi"
-                            ? "Mehendi celebration"
-                            : `${event.name} event placeholder`
-                        }
-                        fill
-                        sizes="(max-width: 640px) 96px, 112px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="event-details">
-                      <p className="event-detail text-xs scroll-reveal">
-                        <svg
-                          aria-hidden="true"
-                          className="event-detail-icon"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          viewBox="0 0 24 24"
-                        >
-                          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                          <circle cx="12" cy="10" r="2.5" />
-                        </svg>
-                        <span>
-                          <span className="sr-only">Venue: </span>
-                          {event.venue}
-                        </span>
-                      </p>
-                      {event.time && (
-                        <p className="event-detail text-xs scroll-reveal">
-                          <svg
-                            aria-hidden="true"
-                            className="event-detail-icon"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            viewBox="0 0 24 24"
-                          >
-                            <circle cx="12" cy="12" r="9" />
-                            <path d="M12 7v5l3 2" />
-                          </svg>
-                          <span>
-                            <span className="sr-only">Time: </span>
-                            {event.time}
-                          </span>
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </article>
-            ))}
+      {events.map((event) => (
+        <article className="event-item" key={`${event.date}-${event.name}`}>
+          <h3 className="event-date-heading scroll-reveal">{event.date}</h3>
+          <div className="event-copy">
+            <h4 className="font-script text-5xl text-[#60463f] scroll-reveal">
+              {event.name}
+            </h4>
+            <div className="event-media-row mt-1">
+              <div className="event-illustration relative h-[50vh] w-[70vw] shrink-0 overflow-hidden rounded-lg border border-[#c89543]/60 shadow-sm">
+                <Image
+                  src={
+                    event.name === "Mehendi"
+                      ? "/assets/mehendi.png"
+                      : "/assets/placeholder.png"
+                  }
+                  alt={
+                    event.name === "Mehendi"
+                      ? "Mehendi celebration"
+                      : `${event.name} event placeholder`
+                  }
+                  fill
+                  sizes="70vw"
+                  className="object-cover"
+                />
+              </div>
+              <p className="event-note">{event.note}</p>
+              <div className="event-details">
+                <p className="event-detail text-xs scroll-reveal">
+                  <svg
+                    aria-hidden="true"
+                    className="event-detail-icon"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                    <circle cx="12" cy="10" r="2.5" />
+                  </svg>
+                  <span>
+                    <span className="sr-only">Venue: </span>
+                    {event.venue}
+                  </span>
+                </p>
+                {event.time && (
+                  <p className="event-detail event-time text-xs scroll-reveal">
+                    <svg
+                      aria-hidden="true"
+                      className="event-detail-icon"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" />
+                    </svg>
+                    <span>
+                      <span className="sr-only">Time: </span>
+                      {event.time}
+                    </span>
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
-        </div>
+        </article>
       ))}
     </div>
   );
