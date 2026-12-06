@@ -3,7 +3,7 @@
 import confetti from "canvas-confetti";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent } from "react";
 
 const weddingDate = new Date(2027, 0, 25, 0, 0, 0);
 
@@ -22,6 +22,7 @@ const weddingVenues = [
 ];
 
 const celebrationConfettiColors = ["#c53d32", "#e58d70", "#6d9b73", "#ad6c9c"];
+const couplePhotoCount = 5;
 
 type WeddingEvent = {
   date: string;
@@ -73,6 +74,17 @@ type Countdown = {
   hours: number;
   minutes: number;
   seconds: number;
+};
+
+type CouplePhotoDrag = {
+  photoIndex: number;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
 };
 
 function ScratchDate({
@@ -346,11 +358,259 @@ function WeddingEventList({ events }: { events: WeddingEvent[] }) {
 
 export default function Home() {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const couplePhotoSectionRef = useRef<HTMLElement>(null);
+  const couplePhotoFrameRef = useRef<HTMLDivElement>(null);
+  const couplePhotoStackRef = useRef<HTMLDivElement>(null);
+  const couplePhotoDragRef = useRef<CouplePhotoDrag | null>(null);
+  const couplePhotoDragGhostRef = useRef<HTMLDivElement>(null);
+  const couplePhotoDropTargetRef = useRef<HTMLElement | null>(null);
+  const couplePhotoTransitionTimeoutRef = useRef<number | undefined>(undefined);
+  const activePhotoIndexRef = useRef(0);
+  const couplePhotoPinnedRef = useRef(false);
+  const photoTransitioningRef = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isLandingImageLoaded, setIsLandingImageLoaded] = useState(false);
   const [curtainsVisible, setCurtainsVisible] = useState(false);
   const [curtainsOpened, setCurtainsOpened] = useState(false);
   const [dateRevealed, setDateRevealed] = useState(false);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const [couplePhotoDrag, setCouplePhotoDrag] =
+    useState<CouplePhotoDrag | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const section = couplePhotoSectionRef.current;
+    if (!section) return;
+
+    let lastScrollY = window.scrollY;
+
+    const sectionIsActive = () => {
+      const bounds = section.getBoundingClientRect();
+      return bounds.bottom > 0 && bounds.top < window.innerHeight;
+    };
+
+    const scrollIsLocked = () =>
+      activePhotoIndexRef.current < couplePhotoCount - 1 ||
+      photoTransitioningRef.current ||
+      couplePhotoDragRef.current !== null;
+
+    const handlePageScroll = () => {
+      const currentScrollY = window.scrollY;
+      const movingDown = currentScrollY > lastScrollY;
+      lastScrollY = currentScrollY;
+
+      const bounds = section.getBoundingClientRect();
+      const sectionIsVisible =
+        bounds.bottom > 0 && bounds.top < window.innerHeight;
+
+      if (!scrollIsLocked()) {
+        if (!sectionIsVisible) couplePhotoPinnedRef.current = false;
+        return;
+      }
+
+      if (!couplePhotoPinnedRef.current) {
+        if (sectionIsVisible || (movingDown && bounds.bottom <= 0)) {
+          couplePhotoPinnedRef.current = true;
+          window.scrollTo(window.scrollX, currentScrollY + bounds.top);
+        }
+        return;
+      }
+
+      if (Math.abs(bounds.top) > 1) {
+        window.scrollTo(window.scrollX, currentScrollY + bounds.top);
+      }
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || !event.deltaY || !sectionIsActive()) return;
+      if (scrollIsLocked()) event.preventDefault();
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.matches("input, textarea, select, button, a"))
+      ) {
+        return;
+      }
+
+      const isScrollingDown = ["ArrowDown", "PageDown", " ", "End"].includes(
+        event.key,
+      );
+      const isScrollingUp = ["ArrowUp", "PageUp", "Home"].includes(event.key);
+      if (!isScrollingDown && !isScrollingUp) return;
+      if (!sectionIsActive()) return;
+      if (scrollIsLocked()) event.preventDefault();
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      if (
+        !couplePhotoDragRef.current &&
+        sectionIsActive() &&
+        scrollIsLocked()
+      ) {
+        event.preventDefault();
+      }
+    };
+
+    window.addEventListener("wheel", handleWheel, { passive: false });
+    window.addEventListener("scroll", handlePageScroll, { passive: true });
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("touchmove", handleTouchMove, { passive: false });
+    handlePageScroll();
+
+    return () => {
+      window.removeEventListener("wheel", handleWheel);
+      window.removeEventListener("scroll", handlePageScroll);
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("touchmove", handleTouchMove);
+      if (couplePhotoTransitionTimeoutRef.current !== undefined) {
+        window.clearTimeout(couplePhotoTransitionTimeoutRef.current);
+        couplePhotoTransitionTimeoutRef.current = undefined;
+      }
+      photoTransitioningRef.current = false;
+      couplePhotoPinnedRef.current = false;
+    };
+  }, [isOpen]);
+
+  const clearPhotoDropTarget = () => {
+    couplePhotoDropTargetRef.current?.classList.remove("is-drop-target");
+    couplePhotoDropTargetRef.current = null;
+  };
+
+  const placePhoto = (photoIndex: number) => {
+    if (
+      photoIndex !== activePhotoIndexRef.current + 1 ||
+      photoIndex >= couplePhotoCount
+    ) {
+      return;
+    }
+
+    activePhotoIndexRef.current = photoIndex;
+    couplePhotoPinnedRef.current = true;
+    setActivePhotoIndex(photoIndex);
+    const sectionTop = couplePhotoSectionRef.current?.getBoundingClientRect().top;
+    if (sectionTop !== undefined && Math.abs(sectionTop) > 1) {
+      window.scrollTo(window.scrollX, window.scrollY + sectionTop);
+    }
+
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)")
+      .matches
+      ? 0
+      : 650;
+    photoTransitioningRef.current = duration > 0;
+    if (couplePhotoTransitionTimeoutRef.current !== undefined) {
+      window.clearTimeout(couplePhotoTransitionTimeoutRef.current);
+    }
+    if (duration > 0) {
+      couplePhotoTransitionTimeoutRef.current = window.setTimeout(() => {
+        photoTransitioningRef.current = false;
+        couplePhotoTransitionTimeoutRef.current = undefined;
+      }, duration + 50);
+    }
+  };
+
+  const startPhotoDrag = (
+    event: PointerEvent<HTMLDivElement>,
+    photoIndex: number,
+  ) => {
+    if (
+      photoIndex !== activePhotoIndexRef.current + 1 ||
+      photoTransitioningRef.current
+    ) {
+      return;
+    }
+    const frame = couplePhotoFrameRef.current;
+    if (!frame) return;
+
+    event.preventDefault();
+    event.currentTarget.focus();
+    const bounds = frame.getBoundingClientRect();
+    const drag: CouplePhotoDrag = {
+      photoIndex,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      left: event.clientX - bounds.width / 2,
+      top: event.clientY - bounds.height / 2,
+      width: bounds.width,
+      height: bounds.height,
+    };
+    couplePhotoDragRef.current = drag;
+    setCouplePhotoDrag(drag);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const movePhotoDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = couplePhotoDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    const left = event.clientX - drag.width / 2;
+    const top = event.clientY - drag.height / 2;
+    if (couplePhotoDragGhostRef.current) {
+      couplePhotoDragGhostRef.current.style.left = `${left}px`;
+      couplePhotoDragGhostRef.current.style.top = `${top}px`;
+    }
+
+    const element = document.elementFromPoint(event.clientX, event.clientY);
+    const target = element?.closest("[data-couple-photo-drop]");
+    if (target instanceof HTMLElement && target !== couplePhotoDropTargetRef.current) {
+      clearPhotoDropTarget();
+      target.classList.add("is-drop-target");
+      couplePhotoDropTargetRef.current = target;
+    } else if (!target) {
+      clearPhotoDropTarget();
+    }
+  };
+
+  const finishPhotoDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = couplePhotoDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    const stackBounds = couplePhotoStackRef.current?.getBoundingClientRect();
+    const draggedDistance = Math.hypot(
+      event.clientX - drag.startX,
+      event.clientY - drag.startY,
+    );
+    const releasedOutsideStack =
+      stackBounds !== undefined &&
+      (event.clientX < stackBounds.left ||
+        event.clientX > stackBounds.right ||
+        event.clientY < stackBounds.top ||
+        event.clientY > stackBounds.bottom);
+
+    if (draggedDistance >= 24 && releasedOutsideStack) {
+      placePhoto(drag.photoIndex);
+    }
+
+    couplePhotoDragRef.current = null;
+    setCouplePhotoDrag(null);
+    clearPhotoDropTarget();
+  };
+
+  const cancelPhotoDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (couplePhotoDragRef.current?.pointerId !== event.pointerId) return;
+    couplePhotoDragRef.current = null;
+    setCouplePhotoDrag(null);
+    clearPhotoDropTarget();
+  };
+
+  const handlePhotoKeyDown = (
+    event: ReactKeyboardEvent<HTMLDivElement>,
+    photoIndex: number,
+  ) => {
+    if (
+      photoIndex !== activePhotoIndexRef.current + 1 ||
+      (event.key !== "Enter" && event.key !== " ")
+    ) {
+      return;
+    }
+    event.preventDefault();
+    placePhoto(photoIndex);
+  };
 
   useEffect(() => {
     if (
@@ -693,19 +953,129 @@ export default function Home() {
             <section
               className="story-section couple-photo-section"
               id="couple-photo"
+              ref={couplePhotoSectionRef}
             >
               <h2 className="section-display-heading scroll-reveal mb-4 font-script text-5xl font-[300] italic text-[#70251f]">
                 Forever Us
               </h2>
-              <div className="relative h-[60vh] w-[70vw] overflow-hidden rounded-2xl">
+              <div
+                className="couple-photo-image-window relative h-[60vh] w-[70vw] overflow-hidden rounded-2xl"
+                data-couple-photo-drop=""
+                ref={couplePhotoFrameRef}
+              >
+                {Array.from({ length: couplePhotoCount }, (_, index) => (
+                  <div
+                    className="couple-photo-image-layer"
+                    key={`photo-${index}`}
+                    style={{
+                      transform:
+                        index <= activePhotoIndex
+                          ? "translateY(0)"
+                          : "translateY(100%)",
+                      zIndex: index + 1,
+                    }}
+                  >
+                    <Image
+                      src="/assets/couple_img.jpeg"
+                      alt={
+                        index === activePhotoIndex
+                          ? "Shivani and Piyush together"
+                          : ""
+                      }
+                      aria-hidden={index !== activePhotoIndex}
+                      fill
+                      sizes="70vw"
+                      className="z-20 object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+              <div
+                className="couple-photo-bottom-stack"
+                ref={couplePhotoStackRef}
+              >
+                {Array.from(
+                  {
+                    length: couplePhotoCount - activePhotoIndex - 1,
+                  },
+                (_, index) => {
+                  const photoIndex = activePhotoIndex + index + 1;
+                  const isTopCard = index === 0;
+
+                  return (
+                    <div
+                      aria-hidden={!isTopCard}
+                      aria-label={
+                        isTopCard
+                          ? "Drag the next photo out of the stack to place it"
+                          : undefined
+                      }
+                      className={`couple-photo-stack-card ${
+                        couplePhotoDrag?.photoIndex === photoIndex
+                          ? "is-dragging"
+                          : ""
+                      }`}
+                      key={`photo-stack-${photoIndex}`}
+                      onKeyDown={
+                        isTopCard
+                          ? (event) =>
+                              handlePhotoKeyDown(event, photoIndex)
+                          : undefined
+                      }
+                      onLostPointerCapture={
+                        isTopCard ? cancelPhotoDrag : undefined
+                      }
+                      onPointerCancel={
+                        isTopCard ? cancelPhotoDrag : undefined
+                      }
+                      onPointerDown={
+                        isTopCard
+                          ? (event) => startPhotoDrag(event, photoIndex)
+                          : undefined
+                      }
+                      onPointerMove={isTopCard ? movePhotoDrag : undefined}
+                      onPointerUp={isTopCard ? finishPhotoDrag : undefined}
+                      role={isTopCard ? "button" : undefined}
+                      style={{
+                        transform: `translateY(${index * 4}px)`,
+                        zIndex:
+                          couplePhotoCount - activePhotoIndex - 1 - index,
+                      }}
+                      tabIndex={isTopCard ? 0 : -1}
+                    >
+                      <Image
+                        src="/assets/couple_img.jpeg"
+                        alt=""
+                        fill
+                        sizes="70vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  );
+                },
+                )}
+              </div>
+              {couplePhotoDrag && (
+              <div
+                aria-hidden="true"
+                className="couple-photo-drag-ghost"
+                ref={couplePhotoDragGhostRef}
+                style={{
+                  height: couplePhotoDrag.height,
+                  left: couplePhotoDrag.left,
+                  top: couplePhotoDrag.top,
+                  width: couplePhotoDrag.width,
+                }}
+              >
                 <Image
                   src="/assets/couple_img.jpeg"
-                  alt="Shivani and Piyush together"
+                  alt=""
                   fill
                   sizes="70vw"
-                  className="z-20 object-cover"
+                  className="object-cover"
                 />
               </div>
+              )}
             </section>
 
             <section className="story-section text-center" id="venue">
