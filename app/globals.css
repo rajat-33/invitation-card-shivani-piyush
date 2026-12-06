@@ -259,7 +259,6 @@ body {
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 1px solid #c89543;
   border-radius: 1.5rem;
   padding: clamp(0.5rem, 3vh, 2rem) clamp(1.25rem, 7vw, 5rem);
 }
@@ -885,6 +884,15 @@ body {
 .story-section#venue {
   min-height: auto;
   margin-bottom: 0;
+}
+
+.story-section#events,
+.story-section#events-wedding-day {
+  min-height: auto;
+}
+
+.story-section#events-wedding-day {
+  padding-bottom: 0;
 }
 
 .event-section-heading {

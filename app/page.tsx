@@ -22,7 +22,7 @@ const weddingVenues = [
 ];
 
 const celebrationConfettiColors = ["#c53d32", "#e58d70", "#6d9b73", "#ad6c9c"];
-const couplePhotoCount = 5;
+const couplePhotoCount = 3;
 
 type WeddingEvent = {
   date: string;
@@ -472,7 +472,8 @@ export default function Home() {
     activePhotoIndexRef.current = photoIndex;
     couplePhotoPinnedRef.current = true;
     setActivePhotoIndex(photoIndex);
-    const sectionTop = couplePhotoSectionRef.current?.getBoundingClientRect().top;
+    const sectionTop =
+      couplePhotoSectionRef.current?.getBoundingClientRect().top;
     if (sectionTop !== undefined && Math.abs(sectionTop) > 1) {
       window.scrollTo(window.scrollX, window.scrollY + sectionTop);
     }
@@ -537,7 +538,10 @@ export default function Home() {
 
     const element = document.elementFromPoint(event.clientX, event.clientY);
     const target = element?.closest("[data-couple-photo-drop]");
-    if (target instanceof HTMLElement && target !== couplePhotoDropTargetRef.current) {
+    if (
+      target instanceof HTMLElement &&
+      target !== couplePhotoDropTargetRef.current
+    ) {
       clearPhotoDropTarget();
       target.classList.add("is-drop-target");
       couplePhotoDropTargetRef.current = target;
@@ -797,7 +801,7 @@ export default function Home() {
         isOpen ? "" : "landing-page"
       } ${!isOpen && !isLandingImageLoaded ? "landing-loading" : ""}`}
     >
-      {/* <audio
+      <audio
         ref={audioRef}
         src="/assets/dinShagnaDaSong.mp3"
         autoPlay
@@ -805,7 +809,7 @@ export default function Home() {
         preload="auto"
         className="hidden"
         aria-hidden="true"
-      /> */}
+      />
       {isOpen && (
         <>
           <div
@@ -978,83 +982,82 @@ export default function Home() {
                   {
                     length: couplePhotoCount - activePhotoIndex - 1,
                   },
-                (_, index) => {
-                  const photoIndex = activePhotoIndex + index + 1;
-                  const isTopCard = index === 0;
+                  (_, index) => {
+                    const photoIndex = activePhotoIndex + index + 1;
+                    const isTopCard = index === 0;
 
-                  return (
-                    <div
-                      aria-hidden={!isTopCard}
-                      aria-label={
-                        isTopCard
-                          ? "Drag the next photo out of the stack to place it"
-                          : undefined
-                      }
-                      className={`couple-photo-stack-card ${
-                        couplePhotoDrag?.photoIndex === photoIndex
-                          ? "is-dragging"
-                          : ""
-                      }`}
-                      key={`photo-stack-${photoIndex}`}
-                      onKeyDown={
-                        isTopCard
-                          ? (event) =>
-                              handlePhotoKeyDown(event, photoIndex)
-                          : undefined
-                      }
-                      onLostPointerCapture={
-                        isTopCard ? cancelPhotoDrag : undefined
-                      }
-                      onPointerCancel={
-                        isTopCard ? cancelPhotoDrag : undefined
-                      }
-                      onPointerDown={
-                        isTopCard
-                          ? (event) => startPhotoDrag(event, photoIndex)
-                          : undefined
-                      }
-                      onPointerMove={isTopCard ? movePhotoDrag : undefined}
-                      onPointerUp={isTopCard ? finishPhotoDrag : undefined}
-                      role={isTopCard ? "button" : undefined}
-                      style={{
-                        transform: `translateY(${index * 4}px)`,
-                        zIndex:
-                          couplePhotoCount - activePhotoIndex - 1 - index,
-                      }}
-                      tabIndex={isTopCard ? 0 : -1}
-                    >
-                      <Image
-                        src="/assets/couple_img.jpeg"
-                        alt=""
-                        fill
-                        sizes="70vw"
-                        className="object-cover"
-                      />
-                    </div>
-                  );
-                },
+                    return (
+                      <div
+                        aria-hidden={!isTopCard}
+                        aria-label={
+                          isTopCard
+                            ? "Drag the next photo out of the stack to place it"
+                            : undefined
+                        }
+                        className={`couple-photo-stack-card ${
+                          couplePhotoDrag?.photoIndex === photoIndex
+                            ? "is-dragging"
+                            : ""
+                        }`}
+                        key={`photo-stack-${photoIndex}`}
+                        onKeyDown={
+                          isTopCard
+                            ? (event) => handlePhotoKeyDown(event, photoIndex)
+                            : undefined
+                        }
+                        onLostPointerCapture={
+                          isTopCard ? cancelPhotoDrag : undefined
+                        }
+                        onPointerCancel={
+                          isTopCard ? cancelPhotoDrag : undefined
+                        }
+                        onPointerDown={
+                          isTopCard
+                            ? (event) => startPhotoDrag(event, photoIndex)
+                            : undefined
+                        }
+                        onPointerMove={isTopCard ? movePhotoDrag : undefined}
+                        onPointerUp={isTopCard ? finishPhotoDrag : undefined}
+                        role={isTopCard ? "button" : undefined}
+                        style={{
+                          transform: `translateY(${index * 4}px)`,
+                          zIndex:
+                            couplePhotoCount - activePhotoIndex - 1 - index,
+                        }}
+                        tabIndex={isTopCard ? 0 : -1}
+                      >
+                        <Image
+                          src="/assets/couple_img.jpeg"
+                          alt=""
+                          fill
+                          sizes="70vw"
+                          className="object-cover"
+                        />
+                      </div>
+                    );
+                  },
                 )}
               </div>
               {couplePhotoDrag && (
-              <div
-                aria-hidden="true"
-                className="couple-photo-drag-ghost"
-                ref={couplePhotoDragGhostRef}
-                style={{
-                  height: couplePhotoDrag.height,
-                  left: couplePhotoDrag.left,
-                  top: couplePhotoDrag.top,
-                  width: couplePhotoDrag.width,
-                }}
-              >
-                <Image
-                  src="/assets/couple_img.jpeg"
-                  alt=""
-                  fill
-                  sizes="70vw"
-                  className="object-cover"
-                />
-              </div>
+                <div
+                  aria-hidden="true"
+                  className="couple-photo-drag-ghost"
+                  ref={couplePhotoDragGhostRef}
+                  style={{
+                    height: couplePhotoDrag.height,
+                    left: couplePhotoDrag.left,
+                    top: couplePhotoDrag.top,
+                    width: couplePhotoDrag.width,
+                  }}
+                >
+                  <Image
+                    src="/assets/couple_img.jpeg"
+                    alt=""
+                    fill
+                    sizes="70vw"
+                    className="object-cover"
+                  />
+                </div>
               )}
             </section>
 
