@@ -341,7 +341,7 @@ function WeddingEventList({ events }: { events: WeddingEvent[] }) {
     <div className="event-timeline">
       {[...eventsByDate].map(([date, dateEvents]) => (
         <div className="event-date-group" key={date}>
-          <h3 className="event-date-heading">{date}</h3>
+          <h3 className="event-date-heading scroll-reveal">{date}</h3>
           <div className="event-list">
             {dateEvents.map((event) => (
               <article
@@ -352,7 +352,7 @@ function WeddingEventList({ events }: { events: WeddingEvent[] }) {
                   {event.icon}
                 </span>
                 <div className="event-copy">
-                  <h4 className="font-script text-3xl text-[#60463f]">
+                  <h4 className="font-script text-3xl text-[#60463f] scroll-reveal">
                     {event.name}
                   </h4>
                   <div className="event-media-row mt-1">
@@ -374,7 +374,7 @@ function WeddingEventList({ events }: { events: WeddingEvent[] }) {
                       />
                     </div>
                     <div className="event-details">
-                      <p className="event-detail text-xs">
+                      <p className="event-detail text-xs scroll-reveal">
                         <svg
                           aria-hidden="true"
                           className="event-detail-icon"
@@ -392,7 +392,7 @@ function WeddingEventList({ events }: { events: WeddingEvent[] }) {
                         </span>
                       </p>
                       {event.time && (
-                        <p className="event-detail text-xs">
+                        <p className="event-detail text-xs scroll-reveal">
                           <svg
                             aria-hidden="true"
                             className="event-detail-icon"
@@ -429,35 +429,41 @@ export default function Home() {
   const [curtainsVisible, setCurtainsVisible] = useState(false);
   const [curtainsOpened, setCurtainsOpened] = useState(false);
   const [dateRevealed, setDateRevealed] = useState(false);
-  const [focusedSections, setFocusedSections] = useState<Set<string>>(
-    () => new Set(),
-  );
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (
+      !isOpen ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      return;
+    }
 
-    const sections = document.querySelectorAll<HTMLElement>(
-      "#welcome, #date, #events, #events-wedding-day, #venue",
-    );
+    const invitation =
+      document.querySelector<HTMLElement>(".invitation-scroll");
+    if (!invitation) return;
+
+    const targets = invitation.querySelectorAll<HTMLElement>(".scroll-reveal");
+    if (targets.length === 0) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (!entry.isIntersecting || entry.intersectionRatio < 0.75) continue;
-
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-visible");
           observer.unobserve(entry.target);
-          setFocusedSections((current) => {
-            if (current.has(entry.target.id)) return current;
-            const next = new Set(current);
-            next.add(entry.target.id);
-            return next;
-          });
         }
       },
-      { threshold: 0.75 },
+      { threshold: 0.15 },
     );
 
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    invitation.classList.add("scroll-reveal-ready");
+    targets.forEach((target) => observer.observe(target));
+
+    return () => {
+      observer.disconnect();
+      invitation.classList.remove("scroll-reveal-ready");
+    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -539,7 +545,7 @@ export default function Home() {
         isOpen ? "" : "landing-page"
       } ${!isOpen && !isLandingImageLoaded ? "landing-loading" : ""}`}
     >
-      <audio
+      {/* <audio
         ref={audioRef}
         src="/assets/dinShagnaDaSong.mp3"
         autoPlay
@@ -547,7 +553,7 @@ export default function Home() {
         preload="auto"
         className="hidden"
         aria-hidden="true"
-      />
+      /> */}
       {isOpen && (
         <>
           <div
@@ -566,13 +572,13 @@ export default function Home() {
               className="story-section intro-section text-center"
               id="couple"
             >
-              <h1 className="intro-sequence-header font-script text-3xl italic text-[#80690a] mb-4">
+              <h1 className="intro-sequence-header font-script text-3xl italic text-[#80690a]  mb-4">
                 We&apos;re getting married!
               </h1>
-              <figure className="intro-sequence-photo mb-5 rounded-2xl border-2 border-[#b58b70] bg-[#fff5e7] p-2 shadow-lg">
+              <figure className="intro-sequence-photo mb-5 rounded-2xl border-2 border-[#b58b70] bg-[#fff5e7] shadow-lg">
                 <div className="relative h-[35vh] w-[60vw] overflow-hidden rounded-xl">
                   <Image
-                    src="/assets/couple_img.jpeg"
+                    src="/assets/frontpageImg.jpeg"
                     alt="Shivani and Piyush"
                     fill
                     sizes="60vw"
@@ -580,7 +586,7 @@ export default function Home() {
                   />
                 </div>
               </figure>
-              <h1 className="intro-sequence-shivani font-script text-[clamp(2rem,12vw,5rem)] leading-[0.9] text-[#60463f]">
+              <h1 className="intro-sequence-shivani font-script text-[clamp(2rem,12vw,5rem)] leading-[0.9] text-[#60463f] mt-4">
                 Shivani
               </h1>
               <div className="intro-sequence-shivani-family mt-2 text-md italic leading-6 text-[#8a7163]">
@@ -598,159 +604,167 @@ export default function Home() {
               <div className="intro-sequence-piyush-family mt-2 text-md italic leading-6 text-[#8a7163]">
                 <p>
                   <span>Son</span>
-                  <span>&nbsp;of</span>
+                  <span>&nbsp;of Parmanand Sarawagi &amp; Sunita Sarawagi</span>
                 </p>
               </div>
             </section>
 
             <section
-              className={`story-section text-center ${
-                focusedSections.has("welcome") ? "is-focused" : ""
-              }`}
+              className="story-section invitation-date-section text-center"
               id="welcome"
             >
-              <p className="section-kicker">With joyful hearts</p>
-              <h2 className="section-title">A note for our loved ones</h2>
-              <p className="mx-auto mt-5 max-w-lg font-serif text-lg leading-8 text-[#745c50]">
-                The best part of our story is the people who share it with us.
-                Please join our families as we celebrate a day filled with love,
-                laughter, and the beginning of forever.
-              </p>
-              <p className="mt-6 font-script text-2xl italic text-[#987763]">
-                We can&apos;t wait to celebrate with you.
-              </p>
-            </section>
+              <div className="invitation-date-layout">
+                <div className="invitation-message">
+                  <p className="section-kicker scroll-reveal">
+                    With joyful hearts
+                  </p>
+                  <h2 className="section-title scroll-reveal font-script">
+                    You&apos;re Invited
+                  </h2>
+                  <p className="invitation-copy scroll-reveal">
+                    The best part of our story is the people who share it with
+                    us. Please join our families as we celebrate a day filled
+                    with love, laughter, and the beginning of forever.
+                  </p>
+                </div>
 
-            <section
-              className={`story-section date-section text-center ${
-                dateRevealed ? "date-revealed" : ""
-              } ${focusedSections.has("date") ? "is-focused" : ""}`}
-              id="date"
-            >
-              <h2 className="section-title">Scratch to Reveal Date</h2>
-              <div className="date-scratch-slot">
-                <ScratchDate
-                  revealed={dateRevealed}
-                  onReveal={() => setDateRevealed(true)}
-                />
-                {dateRevealed && (
-                  <div className="scratch-confetti-burst" aria-hidden="true">
-                    {celebrationConfetti.map((piece, index) => (
-                      <span
-                        className="scratch-confetti-piece"
-                        key={index}
-                        style={piece.style}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-              {dateRevealed && (
-                <div className="date-reveal-details">
-                  <WeddingCountdown />
-                  <div className="date-calendar mx-auto mt-2 w-52 self-center">
-                    <div className="overflow-hidden rounded-2xl border border-[#e4c9ba] bg-[#fffaf6] shadow-[0_12px_30px_rgba(99,69,53,0.1)]">
-                      <svg
-                        className="block h-auto w-full"
-                        viewBox="0 0 160 112"
-                        role="img"
-                        aria-label="January 2027 calendar with January 25 marked as the wedding day"
-                        fontFamily="Georgia, 'Times New Roman', serif"
+                <div
+                  className={`date-section flex flex-col items-center mt-8${
+                    dateRevealed ? "date-revealed" : ""
+                  }`}
+                  id="date"
+                >
+                  <h2 className="section-title scroll-reveal">
+                    Scratch to Reveal Date
+                  </h2>
+                  <div className="date-scratch-slot">
+                    <ScratchDate
+                      revealed={dateRevealed}
+                      onReveal={() => setDateRevealed(true)}
+                    />
+                    {dateRevealed && (
+                      <div
+                        className="scratch-confetti-burst"
+                        aria-hidden="true"
                       >
-                        <rect
-                          x="4"
-                          y="4"
-                          width="152"
-                          height="104"
-                          rx="12"
-                          fill="#fffaf7"
-                          stroke="#e8c9c0"
-                        />
-                        <text
-                          x="80"
-                          y="26"
-                          fill="#610000"
-                          fontSize="11"
-                          fontWeight="700"
-                          textAnchor="middle"
-                        >
-                          Jan, 2027
-                        </text>
-                        {["M", "T", "W", "T", "F", "S", "S"].map(
-                          (day, index) => (
+                        {celebrationConfetti.map((piece, index) => (
+                          <span
+                            className="scratch-confetti-piece"
+                            key={index}
+                            style={piece.style}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {dateRevealed && (
+                    <div className="date-reveal-details">
+                      <WeddingCountdown />
+                      <div className="date-calendar mx-auto mt-2 w-44 self-center">
+                        <div className="overflow-hidden rounded-2xl border border-[#e4c9ba] bg-[#fffaf6] shadow-[0_12px_30px_rgba(99,69,53,0.1)]">
+                          <svg
+                            className="block h-auto w-full"
+                            viewBox="0 0 160 112"
+                            role="img"
+                            aria-label="January 2027 calendar with January 25 marked as the wedding day"
+                            fontFamily="Georgia, 'Times New Roman', serif"
+                          >
+                            <rect
+                              x="4"
+                              y="4"
+                              width="152"
+                              height="104"
+                              rx="12"
+                              fill="#fffaf7"
+                              stroke="#e8c9c0"
+                            />
                             <text
-                              key={`weekday-${index}`}
-                              x={22 + index * 19.3}
-                              y="45"
-                              fill="#a83232"
-                              fontSize="7"
+                              x="80"
+                              y="26"
+                              fill="#610000"
+                              fontSize="11"
                               fontWeight="700"
                               textAnchor="middle"
                             >
-                              {day}
+                              Jan, 2027
                             </text>
-                          ),
-                        )}
-                        {Array.from({ length: 35 }, (_, index) => {
-                          const date = index - 3;
-                          if (date < 1 || date > 31) return null;
+                            {["M", "T", "W", "T", "F", "S", "S"].map(
+                              (day, index) => (
+                                <text
+                                  key={`weekday-${index}`}
+                                  x={22 + index * 19.3}
+                                  y="45"
+                                  fill="#a83232"
+                                  fontSize="7"
+                                  fontWeight="700"
+                                  textAnchor="middle"
+                                >
+                                  {day}
+                                </text>
+                              ),
+                            )}
+                            {Array.from({ length: 35 }, (_, index) => {
+                              const date = index - 3;
+                              if (date < 1 || date > 31) return null;
 
-                          const column = index % 7;
-                          const row = Math.floor(index / 7);
-                          const x = 22 + column * 19.3;
-                          const y = 58 + row * 9.5;
+                              const column = index % 7;
+                              const row = Math.floor(index / 7);
+                              const x = 22 + column * 19.3;
+                              const y = 58 + row * 9.5;
 
-                          return date === 25 ? (
-                            <g key={date}>
-                              <circle
-                                cx={x}
-                                cy={y - 2}
-                                r="6.5"
-                                fill="#a83232"
-                              />
-                              <text
-                                x={x}
-                                y={y + 1}
-                                fill="#fffaf7"
-                                fontSize="7"
-                                fontWeight="700"
-                                textAnchor="middle"
-                              >
-                                {date}
-                              </text>
-                            </g>
-                          ) : (
-                            <text
-                              key={date}
-                              x={x}
-                              y={y + 1}
-                              fill="#493a36"
-                              fontSize="7"
-                              textAnchor="middle"
-                            >
-                              {date}
-                            </text>
-                          );
-                        })}
-                      </svg>
+                              return date === 25 ? (
+                                <g key={date}>
+                                  <circle
+                                    cx={x}
+                                    cy={y - 2}
+                                    r="6.5"
+                                    fill="#a83232"
+                                  />
+                                  <text
+                                    x={x}
+                                    y={y + 1}
+                                    fill="#fffaf7"
+                                    fontSize="7"
+                                    fontWeight="700"
+                                    textAnchor="middle"
+                                  >
+                                    {date}
+                                  </text>
+                                </g>
+                              ) : (
+                                <text
+                                  key={date}
+                                  x={x}
+                                  y={y + 1}
+                                  fill="#493a36"
+                                  fontSize="7"
+                                  textAnchor="middle"
+                                >
+                                  {date}
+                                </text>
+                              );
+                            })}
+                          </svg>
+                        </div>
+                        <a
+                          className="mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-xl bg-[#4285F4] px-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#3367D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3367D6]"
+                          href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Shivani%20%26%20Piyush%20Wedding&dates=20270125/20270126"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            className="size-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                          >
+                            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+                          </svg>
+                          Add to Calendar
+                        </a>
+                      </div>
                     </div>
-                    <a
-                      className="mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-xl bg-[#4285F4] px-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#3367D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3367D6]"
-                      href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Shivani%20%26%20Piyush%20Wedding&dates=20270125/20270126"
-                    >
-                      <svg
-                        aria-hidden="true"
-                        className="size-4 shrink-0"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                      >
-                        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
-                      </svg>
-                      Add to Google Calendar
-                    </a>
-                  </div>
+                  )}
                 </div>
-              )}
+              </div>
             </section>
 
             {/*
@@ -761,39 +775,26 @@ export default function Home() {
             </section>
             */}
 
-            <section
-              className={`story-section ${
-                focusedSections.has("events") ? "is-focused" : ""
-              }`}
-              id="events"
-            >
+            <section className="story-section" id="events">
               <div className="event-section-heading w-full text-center">
-                <h2 className="section-title">Events Timeline</h2>
+                <h2 className="section-title scroll-reveal">Events Timeline</h2>
               </div>
               <WeddingEventList events={weddingEvents.slice(0, 3)} />
             </section>
 
-            <section
-              className={`story-section ${
-                focusedSections.has("events-wedding-day") ? "is-focused" : ""
-              }`}
-              id="events-wedding-day"
-            >
+            <section className="story-section" id="events-wedding-day">
               <div className="event-section-heading w-full text-center">
-                <h2 className="section-title">Wedding Day</h2>
+                <h2 className="section-title scroll-reveal">Wedding Day</h2>
               </div>
               <WeddingEventList events={weddingEvents.slice(3)} />
             </section>
 
-            <section
-              className={`story-section text-center ${
-                focusedSections.has("venue") ? "is-focused" : ""
-              }`}
-              id="venue"
-            >
+            <section className="story-section text-center" id="venue">
               <div className="event-section-heading w-full text-center">
-                <p className="section-kicker">Find your way to us</p>
-                <h2 className="section-title mb-2">Venue</h2>
+                <p className="section-kicker scroll-reveal">
+                  Find your way to us
+                </p>
+                <h2 className="section-title mb-2 scroll-reveal">Venue</h2>
               </div>
               <div className="venue-list mx-auto grid w-full max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
                 {weddingVenues.map((venue) => (
@@ -802,12 +803,12 @@ export default function Home() {
                     key={venue.nameLines[0]}
                   >
                     <div>
-                      <h3 className="venue-name font-script text-xl text-[#60463f]">
+                      <h3 className="venue-name font-script text-xl text-[#60463f] scroll-reveal">
                         {venue.nameLines.map((line) => (
                           <span key={line}>{line}</span>
                         ))}
                       </h3>
-                      <address className="venue-address">
+                      <address className="venue-address scroll-reveal">
                         {venue.address}
                       </address>
                     </div>

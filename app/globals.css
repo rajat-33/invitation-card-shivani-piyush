@@ -31,8 +31,6 @@ body {
 
 html {
   overscroll-behavior-y: auto;
-  scroll-behavior: smooth;
-  scroll-snap-type: y mandatory;
 }
 
 body {
@@ -237,6 +235,19 @@ body {
   padding: 0;
   height: auto;
   overflow: visible;
+  background-color: #fff5e7;
+  background-image:
+    url("/assets/borderBottom.jpg"), url("/assets/borderTop.jpg"),
+    url("/assets/borderMiddle.jpg");
+  background-position:
+    center bottom,
+    center top,
+    center 67.578125vw;
+  background-repeat: no-repeat, no-repeat, repeat-y;
+  background-size:
+    100% auto,
+    100% auto,
+    100% auto;
 }
 
 .story-section {
@@ -244,69 +255,60 @@ body {
   display: flex;
   width: 100%;
   min-height: 100vh;
-  height: 100vh;
-  overflow: hidden;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background-color: #fff5e7;
-  background-image: url("/assets/border3.png");
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
+  background: transparent;
+  border: 1px solid #c89543;
+  border-radius: 1.5rem;
   padding: clamp(0.5rem, 3vh, 2rem) clamp(1.25rem, 7vw, 5rem);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .story-section {
-      animation: section-enter linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 24%;
-    }
-
-    @keyframes section-enter {
-      from {
-        opacity: 0.88;
-        transform: translateY(10px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-  }
-}
-
 .intro-section {
-  isolation: isolate;
   padding-top: clamp(0.5rem, 2vh, 1.5rem);
-  background-image: none;
 }
 
-.intro-section::before {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  background: url("/assets/border3.png") center / 100% 100% no-repeat;
-  content: "";
-  opacity: 0;
-  animation: intro-border-reveal 800ms ease-out both;
-  pointer-events: none;
+.invitation-date-section {
+  padding-block: clamp(0.5rem, 2vh, 1.5rem);
 }
 
-.intro-section > * {
-  position: relative;
-  z-index: 1;
+.invitation-date-layout {
+  display: grid;
+  width: 100%;
+  max-width: 76rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(0.5rem, 1.5vh, 1rem);
+}
+
+.invitation-message {
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.invitation-message .section-title {
+  margin-top: clamp(0.25rem, 1vh, 0.6rem);
+  font-size: clamp(1.5rem, 4vh, 1.875rem);
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+}
+
+.invitation-copy {
+  max-width: 34rem;
+  margin: clamp(0.5rem, 1.5vh, 0.9rem) auto 0;
+  font-size: clamp(0.9rem, 2.1vh, 1rem);
+  line-height: 1.35;
+}
+
+.invitation-closer {
+  margin: clamp(0.5rem, 1.5vh, 0.9rem) 0 0;
+  font-size: clamp(1.1rem, 2.8vh, 1.5rem);
+  line-height: 1.15;
+}
+
+.invitation-date-layout .date-section {
+  width: 100%;
 }
 
 .intro-sequence-header,
@@ -347,16 +349,13 @@ body {
   animation-delay: 7500ms;
 }
 
-@keyframes intro-border-reveal {
-  from {
-    opacity: 0;
-    transform: scale(1.015);
-  }
+.invitation-scroll.scroll-reveal-ready .scroll-reveal:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(0.75rem);
+}
 
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+.scroll-reveal.is-visible {
+  animation: scroll-text-reveal 700ms ease-out both;
 }
 
 @keyframes intro-content-reveal {
@@ -373,102 +372,32 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  #welcome:not(.is-focused) > *,
-  #date:not(.is-focused) > *,
-  #events:not(.is-focused) > *,
-  #events-wedding-day:not(.is-focused) > *,
-  #venue:not(.is-focused) > * {
-    visibility: hidden;
+@keyframes scroll-text-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
   }
 
-  #welcome.is-focused > *,
-  #date.is-focused > *,
-  #events.is-focused > *,
-  #events-wedding-day.is-focused > *,
-  #venue.is-focused > * {
-    visibility: visible;
-  }
-
-  #welcome.is-focused > *,
-  #date.is-focused > .section-title,
-  #date.is-focused > .date-scratch-slot,
-  #events.is-focused .event-section-heading,
-  #events.is-focused .event-date-heading,
-  #events.is-focused .event-item,
-  #events-wedding-day.is-focused .event-section-heading,
-  #events-wedding-day.is-focused .event-date-heading,
-  #events-wedding-day.is-focused .event-item,
-  #venue.is-focused .section-kicker,
-  #venue.is-focused .section-title,
-  #venue.is-focused .venue-card {
-    animation: intro-content-reveal 1s ease-in both;
-  }
-
-  #welcome.is-focused > :nth-child(2) {
-    animation-delay: 200ms;
-  }
-
-  #welcome.is-focused > :nth-child(3) {
-    animation-delay: 400ms;
-  }
-
-  #welcome.is-focused > :nth-child(4) {
-    animation-delay: 600ms;
-  }
-
-  #date.is-focused > .date-scratch-slot {
-    animation-delay: 200ms;
-  }
-
-  #events.is-focused .event-date-group:nth-child(1) .event-date-heading,
-  #events-wedding-day.is-focused .event-date-heading {
-    animation-delay: 200ms;
-  }
-
-  #events.is-focused .event-date-group:nth-child(1) .event-item:nth-child(1),
-  #events-wedding-day.is-focused .event-item:nth-child(1) {
-    animation-delay: 400ms;
-  }
-
-  #events.is-focused .event-date-group:nth-child(2) .event-date-heading {
-    animation-delay: 600ms;
-  }
-
-  #events.is-focused .event-date-group:nth-child(2) .event-item:nth-child(1),
-  #events-wedding-day.is-focused .event-item:nth-child(2) {
-    animation-delay: 800ms;
-  }
-
-  #events.is-focused .event-date-group:nth-child(2) .event-item:nth-child(2) {
-    animation-delay: 1000ms;
-  }
-
-  #venue.is-focused .section-title {
-    animation-delay: 200ms;
-  }
-
-  #venue.is-focused .venue-card:nth-child(1) {
-    animation-delay: 400ms;
-  }
-
-  #venue.is-focused .venue-card:nth-child(2) {
-    animation-delay: 600ms;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro-section::before,
   .intro-sequence-header,
   .intro-sequence-photo,
   .intro-sequence-shivani,
   .intro-sequence-shivani-family,
   .intro-sequence-ampersand,
   .intro-sequence-piyush,
-  .intro-sequence-piyush-family {
+  .intro-sequence-piyush-family,
+  .invitation-scroll.scroll-reveal-ready .scroll-reveal:not(.is-visible),
+  .scroll-reveal.is-visible {
     animation: none;
     opacity: 1;
     transform: none;
+    visibility: visible;
   }
 }
 
@@ -536,11 +465,70 @@ body {
 }
 
 .date-section .scratch-card {
-  width: min(70vw, 36vh, 290px);
+  width: min(52vw, 28vh, 220px);
 }
 
 .date-section .countdown-grid {
   margin-top: clamp(0.25rem, 1vh, 0.65rem);
+}
+
+@media (min-width: 768px) {
+  .invitation-date-layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+
+  .invitation-message .section-title {
+    font-size: clamp(1.875rem, 3vw, 2.5rem);
+  }
+
+  .invitation-copy {
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
+    line-height: 1.5;
+  }
+
+  .invitation-closer {
+    font-size: clamp(1.25rem, 2vw, 1.75rem);
+  }
+
+  .date-section .scratch-card {
+    width: min(30vw, 34vh, 280px);
+  }
+}
+
+@media (max-height: 700px) and (max-width: 767px) {
+  .invitation-date-section {
+    padding-block: 0.25rem;
+  }
+
+  .invitation-date-layout {
+    gap: 0.35rem;
+  }
+
+  .invitation-message .section-title,
+  .date-section > .section-title {
+    margin-top: 0.15rem;
+    font-size: 1.4rem;
+  }
+
+  .invitation-copy {
+    margin-top: 0.35rem;
+    font-size: 0.82rem;
+    line-height: 1.25;
+  }
+
+  .invitation-closer {
+    margin-top: 0.35rem;
+    font-size: 1rem;
+  }
+
+  .date-section .scratch-card {
+    width: min(46vw, 23vh, 170px);
+  }
+
+  .date-section .date-calendar {
+    width: 10rem;
+  }
 }
 
 @keyframes date-card-lift {
@@ -1042,7 +1030,7 @@ body {
   }
 
   .date-section .scratch-card {
-    width: min(60vw, 30vh, 240px);
+    width: min(46vw, 23vh, 170px);
   }
 
   .date-section .date-calendar {
@@ -1144,7 +1132,7 @@ body {
     zoom: 0.75;
   }
 
-  .story-section#date > * {
+  .invitation-date-section .invitation-date-layout {
     zoom: 0.65;
   }
 
