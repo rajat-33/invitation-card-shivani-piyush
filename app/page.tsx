@@ -545,7 +545,7 @@ export default function Home() {
         isOpen ? "" : "landing-page"
       } ${!isOpen && !isLandingImageLoaded ? "landing-loading" : ""}`}
     >
-      {/* <audio
+      <audio
         ref={audioRef}
         src="/assets/dinShagnaDaSong.mp3"
         autoPlay
@@ -553,7 +553,7 @@ export default function Home() {
         preload="auto"
         className="hidden"
         aria-hidden="true"
-      /> */}
+      />
       {isOpen && (
         <>
           <div
