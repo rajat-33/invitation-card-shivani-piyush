@@ -1,8 +1,9 @@
 "use client";
 
+import confetti from "canvas-confetti";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { CSSProperties, PointerEvent } from "react";
+import type { PointerEvent } from "react";
 
 const weddingDate = new Date(2027, 0, 25, 0, 0, 0);
 
@@ -20,44 +21,7 @@ const weddingVenues = [
   },
 ];
 
-const celebrationConfettiColors = [
-  "#c53d32",
-  "#d6a64f",
-  "#e58d70",
-  "#6d9b73",
-  "#f1c96a",
-  "#ad6c9c",
-];
-
-type ConfettiStyle = CSSProperties & {
-  "--burst-x": string;
-  "--burst-y": string;
-  "--fall-y": string;
-  "--burst-rotation": string;
-};
-
-const celebrationConfetti = Array.from({ length: 100 }, (_, index) => {
-  const directionIndex = index % 50;
-  const wave = Math.floor(index / 50);
-  const linePosition = (directionIndex / 49) * 2 - 1;
-  const waveOffset = wave === 0 ? 0 : linePosition * 1.5;
-  const lift = 8 + (directionIndex % 5) * 1.3;
-  const fall = 38 + (directionIndex % 5) * 3;
-  const spin =
-    (directionIndex % 2 === 0 ? 1 : -1) * (180 + (directionIndex % 5) * 55);
-
-  return {
-    style: {
-      "--burst-x": `${(linePosition * 50 + waveOffset).toFixed(2)}vw`,
-      "--burst-y": `-${lift.toFixed(1)}vh`,
-      "--fall-y": `${fall.toFixed(1)}vh`,
-      "--burst-rotation": `${spin + wave * 25}deg`,
-      backgroundColor:
-        celebrationConfettiColors[index % celebrationConfettiColors.length],
-      borderRadius: index % 3 === 0 ? "50%" : "2px",
-    } satisfies ConfettiStyle,
-  };
-});
+const celebrationConfettiColors = ["#c53d32", "#e58d70", "#6d9b73", "#ad6c9c"];
 
 type WeddingEvent = {
   date: string;
@@ -140,59 +104,17 @@ function ScratchDate({
       target.width = Math.round(bounds.width * ratio);
       target.height = Math.round(bounds.height * ratio);
       drawingContext.setTransform(ratio, 0, 0, ratio, 0, 0);
-
-      const foil = drawingContext.createLinearGradient(
-        0,
-        0,
-        bounds.width,
-        bounds.height,
-      );
-      foil.addColorStop(0, "#f87171");
-      foil.addColorStop(0.18, "#dc2626");
-      foil.addColorStop(0.38, "#ef4444");
-      foil.addColorStop(0.62, "#b91c1c");
-      foil.addColorStop(0.82, "#ef4444");
-      foil.addColorStop(1, "#dc2626");
-      drawingContext.fillStyle = foil;
+      drawingContext.fillStyle = "#dc2626";
       drawingContext.fillRect(0, 0, bounds.width, bounds.height);
-
-      drawingContext.strokeStyle = "rgba(255, 250, 239, .17)";
-      drawingContext.lineWidth = 1;
-      for (let stripeX = 0; stripeX < bounds.width; stripeX += 6) {
-        drawingContext.beginPath();
-        drawingContext.moveTo(stripeX, 0);
-        drawingContext.lineTo(stripeX, bounds.height);
-        drawingContext.stroke();
-      }
-
-      for (let sparkle = 0; sparkle < 52; sparkle += 1) {
-        const x = (((sparkle * 73) % 997) / 997) * bounds.width;
-        const y = (((sparkle * 137) % 991) / 991) * bounds.height;
-        const radius = sparkle % 5 === 0 ? 1.5 : 0.7;
-        drawingContext.beginPath();
-        drawingContext.arc(x, y, radius, 0, Math.PI * 2);
-        drawingContext.fillStyle =
-          sparkle % 2 === 0
-            ? "rgba(255, 252, 238, .52)"
-            : "rgba(104, 82, 53, .18)";
-        drawingContext.fill();
-      }
-
-      drawingContext.strokeStyle = "rgba(255, 250, 239, .64)";
-      drawingContext.lineWidth = 1;
-      drawingContext.strokeRect(9, 9, bounds.width - 18, bounds.height - 18);
-      drawingContext.fillStyle = "rgba(255, 250, 239, .94)";
-      drawingContext.font = "600 12px Arial";
+      drawingContext.fillStyle = "#fff";
+      drawingContext.font = "600 14px Arial, sans-serif";
       drawingContext.textAlign = "center";
-      drawingContext.shadowColor = "rgba(79, 59, 36, .35)";
-      drawingContext.shadowBlur = 3;
+      drawingContext.textBaseline = "middle";
       drawingContext.fillText(
-        "✧  SCRATCH TO REVEAL  ✧",
+        "Scratch here",
         bounds.width / 2,
-        bounds.height / 2 - 2,
+        bounds.height / 2,
       );
-      drawingContext.font = "12px Arial";
-      drawingContext.fillStyle = "rgba(255, 250, 239, .78)";
       drawingContext.globalCompositeOperation = "destination-out";
     }
 
@@ -232,21 +154,21 @@ function ScratchDate({
     for (let alpha = 3; alpha < pixels.length; alpha += 4) {
       if (pixels[alpha] < 80) transparent += 1;
     }
-    if (transparent / (pixels.length / 4) > 0.42) onReveal();
+    if (transparent / (pixels.length / 4) > 0.48) onReveal();
   }
 
   return (
     <div className="mx-auto w-full max-w-sm">
       <div
-        className={`scratch-card relative mx-auto flex min-h-[126px] flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#FFE3E3] px-5 text-center shadow-inner ${
-          revealed ? "is-revealed border-0" : "border border-[#c7ad8b]"
+        className={`scratch-card relative mx-auto flex min-h-[126px] flex-col items-center justify-center overflow-hidden rounded-2xl border-0 bg-[#ffc2b4] px-5 text-center ${
+          revealed ? "is-revealed" : ""
         }`}
       >
         <p
           className="mt-2 text-[1.3rem] font-bold text-[#610000]"
           style={{ fontFamily: "var(--font-geist-sans), sans-serif" }}
         >
-          25 January 2027
+          25.01.2027
         </p>
         {!revealed && (
           <canvas
@@ -432,6 +354,96 @@ export default function Home() {
 
   useEffect(() => {
     if (
+      !dateRevealed ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const burstCount = 8;
+    const dropConfetti = () => {
+      for (let index = 0; index < burstCount; index += 1) {
+        const color =
+          celebrationConfettiColors[
+            Math.floor(Math.random() * celebrationConfettiColors.length)
+          ];
+
+        confetti({
+          angle: 270,
+          spread: 50,
+          particleCount: 1,
+          startVelocity: 2.5 + Math.random() * 1.5,
+          decay: 0.99,
+          gravity: 0.1,
+          drift: (Math.random() - 0.5) * 0.6,
+          ticks: 300,
+          origin: { x: (index + 0.5) / burstCount, y: 0 },
+          colors: [color],
+          shapes: ["square", "circle"],
+          scalar: 0.8 + Math.random() * 0.6,
+          zIndex: 5,
+          disableForReducedMotion: true,
+        });
+      }
+    };
+
+    let intervalId: number | undefined;
+    let hasFiredPartyPoppers = false;
+
+    const firePartyPoppers = () => {
+      if (hasFiredPartyPoppers) return;
+      hasFiredPartyPoppers = true;
+
+      confetti({
+        angle: 315,
+        spread: 100,
+        particleCount: 200,
+        startVelocity: 16,
+        decay: 0.94,
+        gravity: 0.8,
+        ticks: 260,
+        origin: { x: 0, y: 0.1 },
+        colors: celebrationConfettiColors,
+        shapes: ["square", "circle"],
+        scalar: 0.9 + Math.random() * 0.4,
+        zIndex: 5,
+        disableForReducedMotion: true,
+      });
+
+      confetti({
+        angle: 225,
+        spread: 100,
+        particleCount: 200,
+        startVelocity: 16,
+        decay: 0.94,
+        gravity: 0.8,
+        ticks: 260,
+        origin: { x: 1, y: 0.1 },
+        colors: celebrationConfettiColors,
+        shapes: ["square", "circle"],
+        scalar: 0.9 + Math.random() * 0.4,
+        zIndex: 5,
+        disableForReducedMotion: true,
+      });
+    };
+
+    const startConfetti = () => {
+      if (intervalId !== undefined) return;
+      firePartyPoppers();
+      dropConfetti();
+      intervalId = window.setInterval(dropConfetti, 800);
+    };
+
+    startConfetti();
+
+    return () => {
+      if (intervalId !== undefined) window.clearInterval(intervalId);
+      confetti.reset();
+    };
+  }, [dateRevealed]);
+
+  useEffect(() => {
+    if (
       !isOpen ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       !("IntersectionObserver" in window)
@@ -545,7 +557,7 @@ export default function Home() {
         isOpen ? "" : "landing-page"
       } ${!isOpen && !isLandingImageLoaded ? "landing-loading" : ""}`}
     >
-      <audio
+      {/* <audio
         ref={audioRef}
         src="/assets/dinShagnaDaSong.mp3"
         autoPlay
@@ -553,7 +565,7 @@ export default function Home() {
         preload="auto"
         className="hidden"
         aria-hidden="true"
-      />
+      /> */}
       {isOpen && (
         <>
           <div
@@ -572,16 +584,16 @@ export default function Home() {
               className="story-section intro-section text-center"
               id="couple"
             >
-              <h1 className="intro-sequence-header font-script text-3xl italic text-[#80690a]  mb-4">
+              <h1 className="intro-sequence-header section-display-heading font-script text-3xl font-[300] italic text-[#70251f] mb-4">
                 We&apos;re getting married!
               </h1>
               <figure className="intro-sequence-photo mb-5 rounded-2xl border-2 border-[#b58b70] bg-[#fff5e7] shadow-lg">
-                <div className="relative h-[35vh] w-[60vw] overflow-hidden rounded-xl">
+                <div className="relative h-[35vh] w-[70vw] overflow-hidden rounded-full">
                   <Image
-                    src="/assets/frontpageImg.jpeg"
+                    src="/assets/frontpageLogo.jpeg"
                     alt="Shivani and Piyush"
                     fill
-                    sizes="60vw"
+                    sizes="70vw"
                     className="object-cover opacity-90"
                   />
                 </div>
@@ -618,149 +630,52 @@ export default function Home() {
                   <p className="section-kicker scroll-reveal">
                     With joyful hearts
                   </p>
-                  <h2 className="section-title scroll-reveal font-script">
+                  <h2 className="section-title section-display-heading scroll-reveal font-script text-5xl font-[300] text-[#70251f]">
                     You&apos;re Invited
                   </h2>
                   <p className="invitation-copy scroll-reveal">
-                    The best part of our story is the people who share it with
-                    us. Please join our families as we celebrate a day filled
-                    with love, laughter, and the beginning of forever.
+                    With immense joy, the Gupta Family cordially invites you to
+                    join us in celebrating this beautiful occasion. Your
+                    presence and blessings will make our celebration even more
+                    special! ❤️
                   </p>
                 </div>
 
                 <div
-                  className={`date-section flex flex-col items-center mt-8${
+                  className={`date-section flex flex-col items-center mt-16 ${
                     dateRevealed ? "date-revealed" : ""
                   }`}
                   id="date"
                 >
-                  <h2 className="section-title scroll-reveal">
-                    Scratch to Reveal Date
+                  <h2 className="section-title section-display-heading scroll-reveal font-script text-2xl text-[#70251f]">
+                    Save the Date
                   </h2>
                   <div className="date-scratch-slot">
                     <ScratchDate
                       revealed={dateRevealed}
                       onReveal={() => setDateRevealed(true)}
                     />
-                    {dateRevealed && (
-                      <div
-                        className="scratch-confetti-burst"
-                        aria-hidden="true"
-                      >
-                        {celebrationConfetti.map((piece, index) => (
-                          <span
-                            className="scratch-confetti-piece"
-                            key={index}
-                            style={piece.style}
-                          />
-                        ))}
-                      </div>
-                    )}
                   </div>
                   {dateRevealed && (
                     <div className="date-reveal-details">
+                      <p className="max-w-xs text-center text-md italic leading-6 text-[#8a7163]">
+                        Counting down moments until the celebration begins...
+                      </p>
                       <WeddingCountdown />
-                      <div className="date-calendar mx-auto mt-2 w-44 self-center">
-                        <div className="overflow-hidden rounded-2xl border border-[#e4c9ba] bg-[#fffaf6] shadow-[0_12px_30px_rgba(99,69,53,0.1)]">
-                          <svg
-                            className="block h-auto w-full"
-                            viewBox="0 0 160 112"
-                            role="img"
-                            aria-label="January 2027 calendar with January 25 marked as the wedding day"
-                            fontFamily="Georgia, 'Times New Roman', serif"
-                          >
-                            <rect
-                              x="4"
-                              y="4"
-                              width="152"
-                              height="104"
-                              rx="12"
-                              fill="#fffaf7"
-                              stroke="#e8c9c0"
-                            />
-                            <text
-                              x="80"
-                              y="26"
-                              fill="#610000"
-                              fontSize="11"
-                              fontWeight="700"
-                              textAnchor="middle"
-                            >
-                              Jan, 2027
-                            </text>
-                            {["M", "T", "W", "T", "F", "S", "S"].map(
-                              (day, index) => (
-                                <text
-                                  key={`weekday-${index}`}
-                                  x={22 + index * 19.3}
-                                  y="45"
-                                  fill="#a83232"
-                                  fontSize="7"
-                                  fontWeight="700"
-                                  textAnchor="middle"
-                                >
-                                  {day}
-                                </text>
-                              ),
-                            )}
-                            {Array.from({ length: 35 }, (_, index) => {
-                              const date = index - 3;
-                              if (date < 1 || date > 31) return null;
-
-                              const column = index % 7;
-                              const row = Math.floor(index / 7);
-                              const x = 22 + column * 19.3;
-                              const y = 58 + row * 9.5;
-
-                              return date === 25 ? (
-                                <g key={date}>
-                                  <circle
-                                    cx={x}
-                                    cy={y - 2}
-                                    r="6.5"
-                                    fill="#a83232"
-                                  />
-                                  <text
-                                    x={x}
-                                    y={y + 1}
-                                    fill="#fffaf7"
-                                    fontSize="7"
-                                    fontWeight="700"
-                                    textAnchor="middle"
-                                  >
-                                    {date}
-                                  </text>
-                                </g>
-                              ) : (
-                                <text
-                                  key={date}
-                                  x={x}
-                                  y={y + 1}
-                                  fill="#493a36"
-                                  fontSize="7"
-                                  textAnchor="middle"
-                                >
-                                  {date}
-                                </text>
-                              );
-                            })}
-                          </svg>
-                        </div>
-                        <a
-                          className="mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-xl bg-[#4285F4] px-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#3367D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3367D6]"
-                          href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Shivani%20%26%20Piyush%20Wedding&dates=20270125/20270126"
+                      <a
+                        className="mt-2 flex h-8 w-[70vw] items-center justify-center gap-1.5 rounded-xl bg-[#4285F4] px-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#3367D6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3367D6]"
+                        href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Shivani%20%26%20Piyush%20Wedding&dates=20270125/20270126"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          className="size-4 shrink-0"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
                         >
-                          <svg
-                            aria-hidden="true"
-                            className="size-4 shrink-0"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                          >
-                            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
-                          </svg>
-                          Add to Calendar
-                        </a>
-                      </div>
+                          <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+                        </svg>
+                        Add to Calendar
+                      </a>
                     </div>
                   )}
                 </div>
@@ -775,18 +690,22 @@ export default function Home() {
             </section>
             */}
 
-            <section className="story-section" id="events">
-              <div className="event-section-heading w-full text-center">
-                <h2 className="section-title scroll-reveal">Events Timeline</h2>
+            <section
+              className="story-section couple-photo-section"
+              id="couple-photo"
+            >
+              <h2 className="section-display-heading scroll-reveal mb-4 font-script text-5xl font-[300] italic text-[#70251f]">
+                Forever Us
+              </h2>
+              <div className="relative h-[60vh] w-[70vw] overflow-hidden rounded-2xl">
+                <Image
+                  src="/assets/couple_img.jpeg"
+                  alt="Shivani and Piyush together"
+                  fill
+                  sizes="70vw"
+                  className="z-20 object-cover"
+                />
               </div>
-              <WeddingEventList events={weddingEvents.slice(0, 3)} />
-            </section>
-
-            <section className="story-section" id="events-wedding-day">
-              <div className="event-section-heading w-full text-center">
-                <h2 className="section-title scroll-reveal">Wedding Day</h2>
-              </div>
-              <WeddingEventList events={weddingEvents.slice(3)} />
             </section>
 
             <section className="story-section text-center" id="venue">
@@ -794,7 +713,9 @@ export default function Home() {
                 <p className="section-kicker scroll-reveal">
                   Find your way to us
                 </p>
-                <h2 className="section-title mb-2 scroll-reveal">Venue</h2>
+                <h2 className="section-title section-display-heading mb-2 scroll-reveal font-[300] text-5xl text-[#70251f]">
+                  Venue
+                </h2>
               </div>
               <div className="venue-list mx-auto grid w-full max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
                 {weddingVenues.map((venue) => (
@@ -837,6 +758,24 @@ export default function Home() {
                   </article>
                 ))}
               </div>
+            </section>
+
+            <section className="story-section" id="events">
+              <div className="event-section-heading w-full text-center">
+                <h2 className="section-title section-display-heading scroll-reveal font-[300] text-5xl text-[#70251f]">
+                  Events Timeline
+                </h2>
+              </div>
+              <WeddingEventList events={weddingEvents.slice(0, 3)} />
+            </section>
+
+            <section className="story-section" id="events-wedding-day">
+              <div className="event-section-heading w-full text-center">
+                <h2 className="section-title section-display-heading scroll-reveal font-[300] text-5xl text-[#70251f]">
+                  Wedding Day
+                </h2>
+              </div>
+              <WeddingEventList events={weddingEvents.slice(3)} />
             </section>
 
             {/*

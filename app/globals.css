@@ -269,7 +269,9 @@ body {
 }
 
 .invitation-date-section {
+  justify-content: flex-start;
   padding-block: clamp(0.5rem, 2vh, 1.5rem);
+  padding-top: 4rem;
 }
 
 .invitation-date-layout {
@@ -418,6 +420,16 @@ body {
   line-height: 1.1;
 }
 
+.invitation-scroll .section-display-heading {
+  color: #70251f;
+  font-size: 3rem;
+  font-weight: 300;
+}
+
+.intro-section .section-display-heading {
+  font-size: 1.875rem;
+}
+
 .date-scratch-slot {
   position: relative;
   width: 100%;
@@ -427,6 +439,7 @@ body {
   left: 0;
   width: 100%;
   margin: 0;
+  font-family: "Great Vibes", cursive;
 }
 
 .date-revealed .date-scratch-slot {
@@ -438,30 +451,6 @@ body {
   flex-direction: column;
   align-items: center;
   animation: date-details-appear 500ms ease-out both;
-}
-
-.scratch-confetti-burst {
-  position: absolute;
-  z-index: 4;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-
-.scratch-confetti-piece {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0.45rem;
-  height: 0.72rem;
-  opacity: 0;
-  animation: scratch-confetti-burst 5s linear both;
-}
-
-.date-section .date-calendar {
-  margin-top: clamp(0.25rem, 1vh, 0.65rem);
 }
 
 .date-section .scratch-card {
@@ -499,6 +488,7 @@ body {
 @media (max-height: 700px) and (max-width: 767px) {
   .invitation-date-section {
     padding-block: 0.25rem;
+    padding-top: 4rem;
   }
 
   .invitation-date-layout {
@@ -525,10 +515,6 @@ body {
   .date-section .scratch-card {
     width: min(46vw, 23vh, 170px);
   }
-
-  .date-section .date-calendar {
-    width: 10rem;
-  }
 }
 
 @keyframes date-card-lift {
@@ -553,31 +539,6 @@ body {
   }
 }
 
-@keyframes scratch-confetti-burst {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) rotate(0) scale(0.45);
-  }
-
-  25% {
-    opacity: 1;
-    transform: translate(var(--burst-x), var(--burst-y))
-      rotate(var(--burst-rotation)) scale(1);
-  }
-
-  90% {
-    opacity: 0.9;
-    transform: translate(var(--burst-x), var(--fall-y))
-      rotate(var(--burst-rotation)) scale(0.85);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(var(--burst-x), var(--fall-y))
-      rotate(var(--burst-rotation)) scale(0.7);
-  }
-}
-
 .story-flourish {
   margin: 1.3rem auto;
   color: #ae6b2f;
@@ -596,6 +557,8 @@ body {
   aspect-ratio: 1 / 0.94;
   min-height: 0;
   justify-content: center;
+  transform-origin: center;
+  animation: scratch-card-heartbeat 2.5s ease-in-out infinite;
   clip-path: polygon(
     50% 94%,
     41% 86%,
@@ -624,22 +587,33 @@ body {
     70% 76%,
     59% 86%
   );
-  box-shadow:
-    0 12px 28px rgba(88, 66, 43, 0.12),
-    inset 0 1px 5px rgba(118, 91, 57, 0.12);
 }
 
-.scratch-card::after {
-  position: absolute;
-  z-index: 2;
-  inset: 6%;
-  border: 1px solid rgba(255, 250, 239, 0.64);
-  clip-path: inherit;
-  content: "";
-  pointer-events: none;
+@keyframes scratch-card-heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  12% {
+    transform: scale(1.1);
+  }
+
+  24% {
+    transform: scale(1);
+  }
+
+  36% {
+    transform: scale(1.06);
+  }
+
+  48% {
+    transform: scale(1);
+  }
 }
 
 .scratch-card.is-revealed {
+  background-color: #ffc2b4;
   filter: drop-shadow(0 0 0 #610000) drop-shadow(0 0 2px #610000)
     drop-shadow(0 0 2px #610000);
 }
@@ -1021,6 +995,10 @@ body {
     padding-block: 0.25rem;
   }
 
+  .invitation-date-section {
+    padding-top: 4rem;
+  }
+
   .date-section > .section-title {
     top: 0.75rem;
   }
@@ -1031,10 +1009,6 @@ body {
 
   .date-section .scratch-card {
     width: min(46vw, 23vh, 170px);
-  }
-
-  .date-section .date-calendar {
-    margin-top: 0;
   }
 
   .story-section#events,
@@ -1115,15 +1089,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .date-revealed .date-scratch-slot,
   .date-reveal-details,
+  .scratch-card,
   .venue-card,
   .venue-map-link,
   .venue-map-arrow {
     animation: none;
     transition: none;
-  }
-
-  .scratch-confetti-burst {
-    display: none;
   }
 }
 
