@@ -1071,6 +1071,13 @@ body {
   padding: clamp(0.5rem, 1.5vh, 1rem);
 }
 
+.story-section#rsvp {
+  min-height: auto;
+  justify-content: flex-start;
+  padding-top: 0;
+  padding-bottom: clamp(1.5rem, 4vh, 2.5rem);
+}
+
 .story-section#rsvp > .section-title {
   margin-top: 0.25rem;
 }
@@ -1091,6 +1098,17 @@ body {
   margin-top: 0.2rem;
   padding: 0.4rem 0.55rem;
   font-size: 0.8rem;
+}
+
+@media (max-width: 640px) {
+  .story-section#rsvp select.form-control,
+  .story-section#rsvp select.form-control option {
+    font-size: 0.72rem;
+  }
+
+  .story-section#rsvp select.form-control {
+    padding: 0.35rem 0.45rem;
+  }
 }
 
 .story-section#rsvp textarea.form-control {

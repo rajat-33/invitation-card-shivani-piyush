@@ -3,9 +3,14 @@
 import confetti from "canvas-confetti";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent } from "react";
+import type {
+  FormEvent as ReactFormEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent,
+} from "react";
 
 const weddingDate = new Date(2027, 0, 25, 0, 0, 0);
+const rsvpSubmissionUrl = "https://your-rsvp-endpoint.example/submit";
 
 const weddingVenues = [
   {
@@ -368,9 +373,15 @@ export default function Home() {
   const [curtainsVisible, setCurtainsVisible] = useState(false);
   const [curtainsOpened, setCurtainsOpened] = useState(false);
   const [dateRevealed, setDateRevealed] = useState(false);
+  const [rsvpSent, setRsvpSent] = useState(false);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [couplePhotoDrag, setCouplePhotoDrag] =
     useState<CouplePhotoDrag | null>(null);
+
+  function handleRsvpPreviewSubmit(event: ReactFormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setRsvpSent(true);
+  }
 
   useEffect(() => {
     if (!isOpen) return;
@@ -1154,7 +1165,7 @@ export default function Home() {
             <SectionDivider />
 
             <section
-              className="story-section section-divider-after"
+              className="story-section section-divider-before section-divider-after"
               id="events-wedding-day"
             >
               <div className="event-section-heading w-full text-center">
@@ -1165,31 +1176,33 @@ export default function Home() {
               <WeddingEventList events={weddingEvents.slice(3)} />
             </section>
 
-            {/*
-            <section className="story-section text-center" id="rsvp">
+            <SectionDivider />
+
+            <section
+              className="story-section section-divider-after text-center"
+              id="rsvp"
+            >
               <p className="section-kicker">Your presence is our present</p>
-              <h2 className="section-title">Kindly RSVP</h2>
+              <h2 className="section-title section-display-heading font-script text-4xl text-[#70251f]">
+                Kindly RSVP
+              </h2>
               <p className="mt-3 text-sm text-[#8a7163]">
-                Let us know if you can celebrate with us.
+                Please share your details and join the Sangeet celebrations.
               </p>
               {rsvpSent ? (
                 <div
-                  className="rsvp-confirmation mx-auto mt-7 max-w-md rounded-2xl px-6 py-8"
+                  className="rsvp-confirmation mx-auto"
                   role="status"
                 >
-                  <span className="text-3xl text-[#a77961]" aria-hidden="true">
-                    ♥
-                  </span>
-                  <p className="mt-3 font-script text-2xl text-[#60463f]">
-                    Thank you for your reply!
+                  <p className="font-script text-2xl text-[#60463f]">
+                    Thank you for responding!
                   </p>
-                  <p className="mt-2 text-sm text-[#80695a]">
-                    This preview doesn&apos;t send RSVP responses to the couple
-                    yet.
+                  <p className="mt-2 text-xs text-[#80695a]">
+                    This preview does not send or store RSVP responses yet.
                   </p>
                   <button
                     type="button"
-                    className="mt-4 text-xs underline"
+                    className="mt-3 text-xs underline"
                     onClick={() => setRsvpSent(false)}
                   >
                     Edit response
@@ -1197,10 +1210,12 @@ export default function Home() {
                 </div>
               ) : (
                 <form
-                  className="rsvp-form mx-auto mt-7 grid max-w-md grid-cols-2 gap-2 text-left"
-                  onSubmit={submitRsvp}
+                  action={rsvpSubmissionUrl}
+                  className="rsvp-form mx-auto grid w-full max-w-md grid-cols-2 gap-2 text-left"
+                  method="post"
+                  onSubmit={handleRsvpPreviewSubmit}
                 >
-                  <label className="form-label">
+                  <label className="form-label col-span-2">
                     Your name
                     <input
                       className="form-control"
@@ -1211,51 +1226,50 @@ export default function Home() {
                     />
                   </label>
                   <label className="form-label">
-                    Email address
-                    <input
-                      className="form-control"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      required
-                      placeholder="you@example.com"
-                    />
-                  </label>
-                  <label className="form-label">
-                    Will you attend?
-                    <select
-                      className="form-control"
-                      name="attendance"
-                      defaultValue="yes"
-                    >
-                      <option value="yes">Joyfully accepts</option>
-                      <option value="no">Regretfully declines</option>
-                    </select>
-                  </label>
-                  <label className="form-label">
                     Number of guests
                     <select
                       className="form-control"
                       name="guests"
-                      defaultValue="1"
+                      defaultValue="undecided"
+                      required
                     >
-                      {[1, 2, 3, 4, 5, 6].map((count) => (
-                        <option key={count} value={count}>
-                          {count}
-                        </option>
-                      ))}
+                      <option value="undecided">Not decided</option>
+                      {Array.from({ length: 6 }, (_, index) => {
+                        const count = index + 1;
+                        return (
+                          <option key={count} value={count}>
+                            {count}
+                          </option>
+                        );
+                      })}
                     </select>
                   </label>
-                  <label className="form-label col-span-2">
-                    A note for the couple{" "}
-                    <span className="font-normal text-[#9a816d]">
-                      (optional)
-                    </span>
-                    <textarea
-                      className="form-control min-h-[3.5rem] resize-none"
-                      name="message"
-                      placeholder="Share a note or dietary request"
+                  <label className="form-label">
+                    Phone number
+                    <input
+                      className="form-control"
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      inputMode="tel"
+                      required
+                      placeholder="Phone number"
                     />
+                  </label>
+                  <label className="form-label col-span-2">
+                    Would you like to dance at the Sangeet?
+                    <select
+                      className="form-control"
+                      name="sangeetDance"
+                      defaultValue=""
+                      required
+                    >
+                      <option value="" disabled>
+                        Choose an option
+                      </option>
+                      <option value="yes">Yes, I&apos;d love to!</option>
+                      <option value="no">No, thank you</option>
+                    </select>
                   </label>
                   <button
                     className="save-date-button col-span-2 w-full rounded-full px-6 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#fff9ef]"
@@ -1264,23 +1278,11 @@ export default function Home() {
                     Send RSVP
                   </button>
                   <p className="col-span-2 text-center text-[11px] text-[#9a816d]">
-                    RSVP preview only — responses are not transmitted or stored.
+                    Preview only — responses are not sent or stored yet.
                   </p>
                 </form>
               )}
-              <footer className="pb-4 pt-3 text-center">
-                <div className="story-flourish" aria-hidden="true">
-                  ❦
-                </div>
-                <p className="font-script text-2xl italic text-[#80695a]">
-                  With love, Shivani &amp; Piyush
-                </p>
-                <p className="mt-2 text-2xl uppercase tracking-[0.5em] text-[#9a816d]">
-                  25 January 2027
-                </p>
-              </footer>
             </section>
-            */}
           </div>
         </>
       ) : isLandingImageLoaded ? (
