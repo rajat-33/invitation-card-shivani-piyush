@@ -264,9 +264,9 @@ body {
 }
 
 .couple-photo-section {
-  height: 100vh;
-  min-height: 100vh;
-  padding-bottom: clamp(5rem, 13vh, 7rem);
+  height: auto;
+  min-height: auto;
+  padding-bottom: clamp(5rem, 16vh, 7rem);
 }
 
 .couple-photo-image-window {
@@ -330,13 +330,63 @@ body {
 }
 
 .intro-section {
-  padding-top: clamp(0.5rem, 2vh, 1.5rem);
+  justify-content: flex-start;
+  padding-top: clamp(5rem, 15vh, 5rem);
 }
 
 .invitation-date-section {
   justify-content: flex-start;
-  padding-block: clamp(0.5rem, 2vh, 1.5rem);
+  min-height: auto;
+  padding-block: clamp(2rem, 20vh, 3rem);
   padding-top: 4rem;
+}
+
+.section-divider {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  margin-block: 3rem;
+}
+
+.story-section.section-divider-before {
+  padding-bottom: 0;
+}
+
+.story-section.section-divider-after {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.intro-section.section-divider-before {
+  min-height: auto;
+}
+
+.couple-photo-section.section-divider-before {
+  padding-bottom: clamp(5rem, 16vh, 7rem);
+}
+
+.story-section#venue.section-divider-after,
+.story-section#events.section-divider-after,
+.story-section#events-wedding-day.section-divider-after {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.story-section#events.section-divider-after > .event-section-heading,
+.story-section#events-wedding-day.section-divider-after
+  > .event-section-heading {
+  margin-top: 0;
+}
+
+.section-divider-image {
+  display: block;
+  width: min(80vw, 48rem);
+  height: auto;
+}
+
+.couple-photo-section {
+  justify-content: flex-start;
+  padding-top: clamp(1rem, 3vh, 2rem);
 }
 
 .invitation-date-layout {
@@ -878,12 +928,25 @@ body {
 .story-section#events-wedding-day,
 .story-section#venue {
   justify-content: flex-start;
-  padding-top: clamp(2rem, 6vh, 3.5rem);
+  margin-top: clamp(4rem, 10vh, 10rem);
+}
+
+.story-section#events {
+  margin-top: clamp(1rem, 5vh, 2rem);
+}
+
+.story-section#events-wedding-day {
+  margin-top: clamp(1rem, 5vh, 2rem);
 }
 
 .story-section#venue {
   min-height: auto;
   margin-bottom: 0;
+  padding-top: 0;
+}
+
+.story-section#venue .event-section-heading {
+  margin-top: 0;
 }
 
 .story-section#events,
@@ -1094,6 +1157,10 @@ body {
     padding-bottom: clamp(3.5rem, 14vh, 4.5rem);
   }
 
+  .couple-photo-section.section-divider-before {
+    padding-bottom: clamp(3.5rem, 14vh, 4.5rem);
+  }
+
   .invitation-date-section {
     padding-top: 4rem;
   }
@@ -1111,8 +1178,7 @@ body {
   }
 
   .story-section#events,
-  .story-section#events-wedding-day,
-  .story-section#venue {
+  .story-section#events-wedding-day {
     padding-top: 1rem;
   }
 
@@ -1194,7 +1260,6 @@ body {
   .invitation-date-section .invitation-date-layout {
     zoom: 0.65;
   }
-
 }
 
 @media (min-width: 640px) {

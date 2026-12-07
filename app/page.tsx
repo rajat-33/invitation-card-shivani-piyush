@@ -37,7 +37,7 @@ const weddingEvents: WeddingEvent[] = [
     date: "23 Jan, 2027",
     name: "Mehendi",
     venue: "Balaji Residency",
-    time: "To be announced",
+    time: "",
     note: "A joyful afternoon of henna, music, and family blessings.",
   },
   {
@@ -332,6 +332,21 @@ function WeddingEventList({ events }: { events: WeddingEvent[] }) {
           </div>
         </article>
       ))}
+    </div>
+  );
+}
+
+function SectionDivider() {
+  return (
+    <div className="section-divider" aria-hidden="true">
+      <Image
+        src="/assets/sectionDivider.png"
+        alt=""
+        width={1192}
+        height={162}
+        sizes="80vw"
+        className="section-divider-image"
+      />
     </div>
   );
 }
@@ -825,14 +840,14 @@ export default function Home() {
         <>
           <div className="invitation-scroll relative z-10 w-full pb-0 pt-0">
             <section
-              className="story-section intro-section text-center"
+              className="story-section intro-section section-divider-before text-center"
               id="couple"
             >
               <h1 className="intro-sequence-header section-display-heading font-script text-3xl font-[300] italic text-[#70251f] mb-4">
                 We&apos;re getting married!
               </h1>
               <figure className="intro-sequence-photo mb-5 rounded-2xl border-2 border-[#b58b70] bg-[#fff5e7] shadow-lg">
-                <div className="relative h-[35vh] w-[70vw] overflow-hidden rounded-full">
+                <div className="relative h-[30vh] w-[65vw] overflow-hidden rounded-full">
                   <Image
                     src="/assets/frontpageLogo.jpeg"
                     alt="Shivani and Piyush"
@@ -865,8 +880,10 @@ export default function Home() {
               </div>
             </section>
 
+            <SectionDivider />
+
             <section
-              className="story-section invitation-date-section text-center"
+              className="story-section invitation-date-section section-divider-before section-divider-after text-center"
               id="welcome"
             >
               <div className="invitation-date-layout">
@@ -926,6 +943,8 @@ export default function Home() {
               </div>
             </section>
 
+            <SectionDivider />
+
             {/*
             <section className="story-section text-center" id="countdown">
               <p className="section-kicker">The days are getting closer</p>
@@ -935,7 +954,7 @@ export default function Home() {
             */}
 
             <section
-              className="story-section couple-photo-section"
+              className="story-section couple-photo-section section-divider-before section-divider-after"
               id="couple-photo"
               ref={couplePhotoSectionRef}
             >
@@ -1061,7 +1080,12 @@ export default function Home() {
               )}
             </section>
 
-            <section className="story-section text-center" id="venue">
+            <SectionDivider />
+
+            <section
+              className="story-section section-divider-before section-divider-after text-center"
+              id="venue"
+            >
               <div className="event-section-heading w-full text-center">
                 <p className="section-kicker scroll-reveal">
                   Find your way to us
@@ -1113,7 +1137,12 @@ export default function Home() {
               </div>
             </section>
 
-            <section className="story-section" id="events">
+            <SectionDivider />
+
+            <section
+              className="story-section section-divider-before section-divider-after"
+              id="events"
+            >
               <div className="event-section-heading w-full text-center">
                 <h2 className="section-title section-display-heading scroll-reveal font-[300] text-5xl text-[#70251f]">
                   Events Timeline
@@ -1122,7 +1151,12 @@ export default function Home() {
               <WeddingEventList events={weddingEvents.slice(0, 3)} />
             </section>
 
-            <section className="story-section" id="events-wedding-day">
+            <SectionDivider />
+
+            <section
+              className="story-section section-divider-after"
+              id="events-wedding-day"
+            >
               <div className="event-section-heading w-full text-center">
                 <h2 className="section-title section-display-heading scroll-reveal font-[300] text-5xl text-[#70251f]">
                   Wedding Day
