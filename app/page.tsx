@@ -11,7 +11,6 @@ import type {
 } from "react";
 
 const weddingDate = new Date(2027, 0, 25, 0, 0, 0);
-const rsvpSubmissionUrl = "http://localhost:8080/api/sendMail";
 
 const weddingVenues = [
   {
@@ -407,13 +406,16 @@ export default function Home() {
     };
 
     try {
-      const response = await fetch("http://localhost:8080/api/sendMail", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        "https://greedily-passing-devotedly.ngrok-free.dev/api/sendMail",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(requestBody),
         },
-        body: JSON.stringify(requestBody),
-      });
+      );
 
       const result = await response.text();
 
