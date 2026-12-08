@@ -35,6 +35,7 @@ type WeddingEvent = {
   venue: string;
   note: string;
   time?: string;
+  imgLink: string;
 };
 
 const weddingEvents: WeddingEvent[] = [
@@ -44,13 +45,15 @@ const weddingEvents: WeddingEvent[] = [
     venue: "Balaji Residency",
     time: "",
     note: "A joyful afternoon of henna, music, and family blessings.",
+    imgLink: "/assets/mehendi.jpeg",
   },
   {
     date: "24 Jan, 2027",
-    name: "Maayra",
+    name: "Mayra",
     venue: "BIKA Banquet",
     time: "11:30 AM",
     note: "A heartfelt gathering filled with blessings and warm wishes.",
+    imgLink: "/assets/mayra.jpeg",
   },
   {
     date: "24 Jan, 2027",
@@ -58,6 +61,7 @@ const weddingEvents: WeddingEvent[] = [
     venue: "BIKA Banquet",
     time: "6:00 PM",
     note: "An evening of music, dancing, and unforgettable memories.",
+    imgLink: "/assets/sangee.jpeg",
   },
   {
     date: "25 Jan, 2027",
@@ -65,6 +69,7 @@ const weddingEvents: WeddingEvent[] = [
     venue: "BIKA Banquet",
     time: "9:00 AM",
     note: "Celebrate with flowers, colors, and joyful traditions.",
+    imgLink: "/assets/haldi.jpeg",
   },
   {
     date: "25 Jan, 2027",
@@ -72,6 +77,7 @@ const weddingEvents: WeddingEvent[] = [
     venue: "BIKA Banquet Hall A3",
     time: "6:30 PM",
     note: "Join us for the moment we begin our forever together.",
+    imgLink: "/assets/varmala.jpeg",
   },
 ];
 
@@ -279,11 +285,7 @@ function WeddingEventList({ events }: { events: WeddingEvent[] }) {
             <div className="event-media-row mt-1">
               <div className="event-illustration relative h-[50vh] w-[70vw] shrink-0 overflow-hidden rounded-lg border border-[#c89543]/60 shadow-sm">
                 <Image
-                  src={
-                    event.name === "Mehendi"
-                      ? "/assets/mehendi.png"
-                      : "/assets/placeholder.png"
-                  }
+                  src={event.imgLink}
                   alt={
                     event.name === "Mehendi"
                       ? "Mehendi celebration"
@@ -827,7 +829,7 @@ export default function Home() {
         isOpen ? "" : "landing-page"
       } ${!isOpen && !isLandingImageLoaded ? "landing-loading" : ""}`}
     >
-      <audio
+      {/* <audio
         ref={audioRef}
         src="/assets/dinShagnaDaSong.mp3"
         autoPlay
@@ -835,7 +837,7 @@ export default function Home() {
         preload="auto"
         className="hidden"
         aria-hidden="true"
-      />
+      /> */}
       {isOpen && (
         <>
           <div
@@ -857,10 +859,10 @@ export default function Home() {
               <h1 className="intro-sequence-header section-display-heading font-script text-3xl font-[300] italic text-[#70251f] mb-4">
                 We&apos;re getting married!
               </h1>
-              <figure className="intro-sequence-photo mb-5 rounded-2xl border-2 border-[#b58b70] bg-[#fff5e7] shadow-lg">
-                <div className="relative h-[30vh] w-[65vw] overflow-hidden rounded-full">
+              <figure className="intro-sequence-photo mb-5">
+                <div className="relative h-[30vh] w-[65vw] overflow-hidden">
                   <Image
-                    src="/assets/frontpageLogo.jpeg"
+                    src="/assets/coupleLogo.png"
                     alt="Shivani and Piyush"
                     fill
                     sizes="70vw"
@@ -1190,10 +1192,7 @@ export default function Home() {
                 Please share your details and join the Sangeet celebrations.
               </p>
               {rsvpSent ? (
-                <div
-                  className="rsvp-confirmation mx-auto"
-                  role="status"
-                >
+                <div className="rsvp-confirmation mx-auto" role="status">
                   <p className="font-script text-2xl text-[#60463f]">
                     Thank you for responding!
                   </p>
