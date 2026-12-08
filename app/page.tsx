@@ -7,10 +7,11 @@ import type {
   FormEvent as ReactFormEvent,
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent,
+  FormEvent,
 } from "react";
 
 const weddingDate = new Date(2027, 0, 25, 0, 0, 0);
-const rsvpSubmissionUrl = "https://your-rsvp-endpoint.example/submit";
+const rsvpSubmissionUrl = "http://localhost:8080/api/sendMail";
 
 const weddingVenues = [
   {
@@ -375,15 +376,56 @@ export default function Home() {
   const [curtainsVisible, setCurtainsVisible] = useState(false);
   const [curtainsOpened, setCurtainsOpened] = useState(false);
   const [dateRevealed, setDateRevealed] = useState(false);
-  const [rsvpSent, setRsvpSent] = useState(false);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [couplePhotoDrag, setCouplePhotoDrag] =
     useState<CouplePhotoDrag | null>(null);
+  const [rsvpSent, setRsvpSent] = useState(false);
 
-  function handleRsvpPreviewSubmit(event: ReactFormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setRsvpSent(true);
+  const [name, setName] = useState("");
+  const [numberOfPeople, setNumberOfPeople] = useState("undecided");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [isDance, setIsDance] = useState<boolean | null>(null);
+
+  interface RsvpRequest {
+    name: string;
+    numberOfPeople: string;
+    phoneNumber: string;
+    isDance: boolean | null;
   }
+
+  const handleRsvpSubmit: React.ComponentProps<"form">["onSubmit"] = async (
+    e,
+  ) => {
+    e?.preventDefault();
+    const requestBody: RsvpRequest = {
+      name: name,
+      numberOfPeople: numberOfPeople,
+      phoneNumber: phoneNumber,
+      isDance: isDance,
+    };
+
+    try {
+      const response = await fetch("http://localhost:8080/api/sendMail", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody),
+      });
+
+      const result = await response.text();
+
+      if (!response.ok) {
+        throw new Error(result || "Something went wrong");
+      }
+
+      console.log("Success:", result);
+      alert("Send successfully");
+      setRsvpSent(true);
+    } catch (error) {
+      console.error("API Error:", error);
+    }
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -1048,19 +1090,22 @@ export default function Home() {
               id="rsvp"
             >
               <p className="section-kicker">Your presence is our present</p>
+
               <h2 className="section-title section-display-heading font-script text-4xl text-[#70251f]">
                 Kindly RSVP
               </h2>
+
               <p className="mt-3 text-sm text-[#8a7163]">
                 Please share your details and join the Sangeet celebrations.
               </p>
+
               {rsvpSent ? (
-                <div className="rsvp-confirmation mx-auto" role="status">
+                <div className="rsvp-confirmation mx-auto p-4" role="status">
                   <p className="font-script text-2xl text-[#60463f]">
                     Thank you for responding!
                   </p>
                   <p className="mt-2 text-xs text-[#80695a]">
-                    This preview does not send or store RSVP responses yet.
+                    Your RSVP has been submitted successfully.
                   </p>
                   <button
                     type="button"
@@ -1072,10 +1117,8 @@ export default function Home() {
                 </div>
               ) : (
                 <form
-                  action={rsvpSubmissionUrl}
                   className="rsvp-form mx-auto grid w-full max-w-md grid-cols-2 gap-2 text-left"
-                  method="post"
-                  onSubmit={handleRsvpPreviewSubmit}
+                  onSubmit={handleRsvpSubmit}
                 >
                   <label className="form-label col-span-2">
                     Your name
@@ -1085,14 +1128,18 @@ export default function Home() {
                       autoComplete="name"
                       required
                       placeholder="Name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
                     />
                   </label>
+
                   <label className="form-label">
                     Number of guests
                     <select
                       className="form-control"
-                      name="guests"
-                      defaultValue="undecided"
+                      name="numberOfPeople"
+                      value={numberOfPeople}
+                      onChange={(e) => setNumberOfPeople(e.target.value)}
                       required
                     >
                       <option value="undecided">Not decided</option>
@@ -1106,41 +1153,54 @@ export default function Home() {
                       })}
                     </select>
                   </label>
+
                   <label className="form-label">
                     Phone number
                     <input
                       className="form-control"
-                      name="phone"
+                      name="phoneNumber"
                       type="tel"
                       autoComplete="tel"
                       inputMode="tel"
                       required
                       placeholder="Phone number"
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
                     />
                   </label>
+
                   <label className="form-label col-span-2">
                     Would you like to dance at the Sangeet?
                     <select
                       className="form-control"
-                      name="sangeetDance"
-                      defaultValue=""
+                      name="isDance"
+                      value={isDance === null ? "" : String(isDance)}
+                      onChange={(e) =>
+                        setIsDance(
+                          e.target.value === ""
+                            ? null
+                            : e.target.value === "true",
+                        )
+                      }
                       required
                     >
                       <option value="" disabled>
                         Choose an option
                       </option>
-                      <option value="yes">Yes, I&apos;d love to!</option>
-                      <option value="no">No, thank you</option>
+                      <option value="true">Yes, I'd love to!</option>
+                      <option value="false">No, thank you</option>
                     </select>
                   </label>
+
                   <button
                     className="save-date-button col-span-2 w-full rounded-full px-6 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#fff9ef]"
                     type="submit"
                   >
                     Send RSVP
                   </button>
+
                   <p className="col-span-2 text-center text-[11px] text-[#9a816d]">
-                    Preview only — responses are not sent or stored yet.
+                    Please confirm your details before submitting.
                   </p>
                 </form>
               )}

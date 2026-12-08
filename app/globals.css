@@ -1115,6 +1115,7 @@ body {
   .story-section#rsvp select.form-control,
   .story-section#rsvp select.form-control option {
     font-size: 0.72rem;
+    width: 50vw;
   }
 
   .story-section#rsvp select.form-control {
@@ -1167,7 +1168,7 @@ body {
   background: rgba(255, 255, 255, 0.72);
   padding: 0.75rem 0.85rem;
   color: #493a36;
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 400;
   outline: none;
 }
