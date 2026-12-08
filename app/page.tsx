@@ -385,6 +385,7 @@ export default function Home() {
   const [numberOfPeople, setNumberOfPeople] = useState("undecided");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [isDance, setIsDance] = useState<boolean | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   interface RsvpRequest {
     name: string;
@@ -396,6 +397,7 @@ export default function Home() {
   const handleRsvpSubmit: React.ComponentProps<"form">["onSubmit"] = async (
     e,
   ) => {
+    setIsLoading(true);
     e?.preventDefault();
     const requestBody: RsvpRequest = {
       name: name,
@@ -420,10 +422,11 @@ export default function Home() {
       }
 
       console.log("Success:", result);
-      alert("Send successfully");
       setRsvpSent(true);
     } catch (error) {
       console.error("API Error:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -871,7 +874,7 @@ export default function Home() {
         isOpen ? "" : "landing-page"
       } ${!isOpen && !isLandingImageLoaded ? "landing-loading" : ""}`}
     >
-      {/* <audio
+      <audio
         ref={audioRef}
         src="/assets/dinShagnaDaSong.mp3"
         autoPlay
@@ -879,7 +882,7 @@ export default function Home() {
         preload="auto"
         className="hidden"
         aria-hidden="true"
-      /> */}
+      />
       {isOpen && (
         <>
           <div
@@ -1193,10 +1196,18 @@ export default function Home() {
                   </label>
 
                   <button
-                    className="save-date-button col-span-2 w-full rounded-full px-6 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#fff9ef]"
+                    className="save-date-button col-span-2 w-full rounded-full px-6 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#fff9ef] disabled:cursor-not-allowed disabled:opacity-70"
                     type="submit"
+                    disabled={isLoading}
                   >
-                    Send RSVP
+                    {isLoading ? (
+                      <span className="flex items-center justify-center gap-2">
+                        <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#fff9ef] border-t-transparent" />
+                        Sending...
+                      </span>
+                    ) : (
+                      "Send RSVP"
+                    )}
                   </button>
 
                   <p className="col-span-2 text-center text-[11px] text-[#9a816d]">
