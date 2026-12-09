@@ -1097,7 +1097,7 @@ export default function Home() {
               </h2>
 
               <p className="mt-3 text-sm text-[#8a7163]">
-                Please share your details and join the Sangeet celebrations.
+                Please share your details and join the celebrations.
               </p>
 
               {rsvpSent ? (
@@ -1207,10 +1207,6 @@ export default function Home() {
                       "Send RSVP"
                     )}
                   </button>
-
-                  <p className="col-span-2 text-center text-[11px] text-[#9a816d]">
-                    Please confirm your details before submitting.
-                  </p>
                 </form>
               )}
             </section>
