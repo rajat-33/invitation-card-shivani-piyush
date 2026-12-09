@@ -1322,7 +1322,6 @@ body {
 
 .curtain-panel::before {
   position: absolute;
-  background-image: url("../public/assets/curtain2.png");
 }
 
 .curtain-stage:not(.curtains-visible) .curtain-panel {

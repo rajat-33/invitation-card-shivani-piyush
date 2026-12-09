@@ -57,6 +57,14 @@ const weddingEvents: WeddingEvent[] = [
   },
   {
     date: "24 Jan, 2027",
+    name: "Tilak",
+    venue: "BIKA Banquet",
+    time: "5:00 PM",
+    note: "With a sacred tilak on the forehead, two families become one.",
+    imgLink: "/assets/tilak.png",
+  },
+  {
+    date: "24 Jan, 2027",
     name: "Sangeet",
     venue: "BIKA Banquet",
     time: "6:00 PM",
@@ -878,7 +886,7 @@ export default function Home() {
     >
       <audio
         ref={audioRef}
-        src="/assets/dinShagnaDaSong.mp3"
+        src="/assets/jashn_e_bahara_instr.mp3"
         autoPlay
         loop
         preload="auto"
@@ -923,7 +931,7 @@ export default function Home() {
               <div className="intro-sequence-shivani-family mt-2 text-md italic leading-6 text-[#8a7163]">
                 <p>
                   <span>Daughter</span>
-                  <span>&nbsp;of Subhash Gupta &amp; Kavita Gupta</span>
+                  <span>&nbsp;of Subhash &amp; Kavita Gupta</span>
                 </p>
               </div>
               <p className="intro-sequence-ampersand my-1 font-script text-3xl italic text-[#ad8167]">
@@ -935,7 +943,7 @@ export default function Home() {
               <div className="intro-sequence-piyush-family mt-2 text-md italic leading-6 text-[#8a7163]">
                 <p>
                   <span>Son</span>
-                  <span>&nbsp;of Parmanand Sarawagi &amp; Sunita Sarawagi</span>
+                  <span>&nbsp;of Parmanand &amp; Sunita Sarawagi</span>
                 </p>
               </div>
             </section>
@@ -1071,7 +1079,7 @@ export default function Home() {
                   Events Timeline
                 </h2>
               </div>
-              <WeddingEventList events={weddingEvents.slice(0, 3)} />
+              <WeddingEventList events={weddingEvents.slice(0, 4)} />
             </section>
 
             <SectionDivider />
@@ -1085,7 +1093,7 @@ export default function Home() {
                   Wedding Day
                 </h2>
               </div>
-              <WeddingEventList events={weddingEvents.slice(3)} />
+              <WeddingEventList events={weddingEvents.slice(4)} />
             </section>
 
             <SectionDivider />
