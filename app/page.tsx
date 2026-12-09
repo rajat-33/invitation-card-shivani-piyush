@@ -368,6 +368,7 @@ function SectionDivider() {
 
 export default function Home() {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const landingVideoRef = useRef<HTMLVideoElement>(null);
   const couplePhotoSectionRef = useRef<HTMLElement>(null);
   const couplePhotoFrameRef = useRef<HTMLDivElement>(null);
   const couplePhotoStackRef = useRef<HTMLDivElement>(null);
@@ -379,7 +380,8 @@ export default function Home() {
   const couplePhotoPinnedRef = useRef(false);
   const photoTransitioningRef = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [isLandingImageLoaded, setIsLandingImageLoaded] = useState(false);
+  const [isLandingVideoLoaded, setIsLandingVideoLoaded] = useState(false);
+  const [hasLandingVideoStarted, setHasLandingVideoStarted] = useState(false);
   const [curtainsVisible, setCurtainsVisible] = useState(false);
   const [curtainsOpened, setCurtainsOpened] = useState(false);
   const [dateRevealed, setDateRevealed] = useState(false);
@@ -805,73 +807,39 @@ export default function Home() {
     };
   }, [isOpen]);
 
-  useEffect(() => {
+  function startLandingVideo() {
+    const video = landingVideoRef.current;
     const audio = audioRef.current;
-    if (!audio) return;
 
-    audio.currentTime = 0;
-    let isAttemptingPlayback = false;
-    let hasStartedPlayback = false;
-
-    function removePlaybackListeners() {
-      window.removeEventListener("pointerdown", tryPlayAudio);
-      window.removeEventListener("keydown", tryPlayAudio);
+    if (!video || !isLandingVideoLoaded || hasLandingVideoStarted) {
+      return;
     }
 
-    function tryPlayAudio() {
-      if (!audio || isAttemptingPlayback || hasStartedPlayback) return;
-      isAttemptingPlayback = true;
+    // Call play() for both media elements synchronously within this tap/click.
+    // This is important because browsers require a user gesture for audio playback.
+    setHasLandingVideoStarted(true);
 
-      void audio
-        .play()
-        .then(() => {
-          hasStartedPlayback = true;
-          removePlaybackListeners();
-        })
-        .catch((error: unknown) => {
-          isAttemptingPlayback = false;
-          if (
-            error instanceof DOMException &&
-            error.name === "NotAllowedError"
-          ) {
-            return;
-          }
-          console.error("Failed to play wedding audio:", error);
-        });
-    }
+    const videoPlayback = video.play();
+    const audioPlayback = audio?.play();
 
-    window.addEventListener("pointerdown", tryPlayAudio);
-    window.addEventListener("keydown", tryPlayAudio);
-    tryPlayAudio();
+    void videoPlayback.catch((error: unknown) => {
+      setHasLandingVideoStarted(false);
+      audio?.pause();
+      console.error("Failed to play landing video:", error);
+    });
 
-    return removePlaybackListeners;
-  }, []);
-
-  useEffect(() => {
-    const image = new window.Image();
-    image.onload = () => setIsLandingImageLoaded(true);
-    image.onerror = () =>
-      console.error("Failed to load landing background image:", image.src);
-    image.src = "/assets/Designer.png";
-
-    return () => {
-      image.onload = null;
-      image.onerror = null;
-    };
-  }, []);
-
-  function openInvitation() {
-    const audio = audioRef.current;
-    if (audio?.paused) {
-      audio.currentTime = 0;
-      void audio.play().catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "NotAllowedError") {
-          return;
-        }
-        console.error("Failed to play wedding audio:", error);
+    if (audioPlayback) {
+      void audioPlayback.catch((error: unknown) => {
+        console.error(
+          "Failed to play wedding audio. Check that /assets/jashn_e_bahara_instr.mp3 exists and is a valid audio file:",
+          error,
+        );
       });
     }
+  }
 
+  function openInvitation() {
+    // This runs only when the landing video has finished playing.
     setIsOpen(true);
     setCurtainsVisible(true);
     window.setTimeout(() => setCurtainsOpened(true), 120);
@@ -879,15 +847,35 @@ export default function Home() {
 
   return (
     <main
-      aria-busy={!isOpen && !isLandingImageLoaded}
+      aria-busy={!isOpen && !isLandingVideoLoaded}
       className={`invitation-page relative min-h-dvh w-full text-[#493a36] ${
         isOpen ? "" : "landing-page"
-      } ${!isOpen && !isLandingImageLoaded ? "landing-loading" : ""}`}
+      } ${!isOpen && !isLandingVideoLoaded ? "landing-loading" : ""}`}
     >
+      {!isOpen && (
+        <video
+          ref={landingVideoRef}
+          className={`landing-video ${isLandingVideoLoaded ? "is-loaded" : ""}`}
+          src="/assets/openingVideo.mp4"
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          onLoadedData={() => setIsLandingVideoLoaded(true)}
+          onCanPlay={() => setIsLandingVideoLoaded(true)}
+          onPlay={() => setHasLandingVideoStarted(true)}
+          onEnded={openInvitation}
+          onError={(event) => {
+            console.error(
+              "Failed to load landing video:",
+              event.currentTarget.currentSrc || event.currentTarget.src,
+            );
+          }}
+        />
+      )}
       <audio
         ref={audioRef}
         src="/assets/jashn_e_bahara_instr.mp3"
-        autoPlay
         loop
         preload="auto"
         className="hidden"
@@ -1228,17 +1216,14 @@ export default function Home() {
             </section>
           </div>
         </>
-      ) : isLandingImageLoaded ? (
-        <div className="landing-controls  ">
+      ) : isLandingVideoLoaded && !hasLandingVideoStarted ? (
+        <div className="landing-controls">
           <button
             type="button"
-            onClick={openInvitation}
-            aria-label="Tap to open the full wedding invitation"
+            onClick={startLandingVideo}
+            aria-label="Tap anywhere on the screen to play the wedding invitation video and music"
             className="landing-open-button"
-          >
-            <span>Tap to</span>
-            <span>Open</span>
-          </button>
+          />
         </div>
       ) : null}
     </main>
