@@ -3,12 +3,7 @@
 import confetti from "canvas-confetti";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type {
-  FormEvent as ReactFormEvent,
-  KeyboardEvent as ReactKeyboardEvent,
-  PointerEvent,
-  FormEvent,
-} from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent } from "react";
 
 const weddingDate = new Date(2027, 0, 25, 0, 0, 0);
 
@@ -280,6 +275,111 @@ function WeddingCountdown() {
   );
 }
 
+function SangeetDanceForm() {
+  const [expanded, setExpanded] = useState(false);
+  const [name, setName] = useState("");
+  const [danceOptions, setDanceOptions] = useState<string[]>([]);
+  const [preferredSongs, setPreferredSongs] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const toggleOption = (option: string) => {
+    setDanceOptions((current) =>
+      current.includes(option)
+        ? current.filter((item) => item !== option)
+        : [...current, option],
+    );
+  };
+
+  const handleSubmit: React.ComponentProps<"form">["onSubmit"] = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      const response = await fetch(
+        "https://greedily-passing-devotedly.ngrok-free.dev/api/sendMail",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, danceOptions, preferredSongs }),
+        },
+      );
+      const result = await response.text();
+      if (!response.ok) throw new Error(result || "Something went wrong");
+      setSubmitted(true);
+    } catch (error) {
+      console.error("API Error:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="sangeet-signup" aria-label="Sangeet dance sign-up">
+      <button
+        type="button"
+        className={
+          expanded ? "sangeet-dance-toggle-open" : "sangeet-dance-toggle"
+        }
+        aria-expanded={expanded}
+        onClick={() => setExpanded((value) => !value)}
+      >
+        <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+        Would you like to dance? &#128131; &#128378;
+      </button>
+      {expanded &&
+        (submitted ? (
+          <p className="sangeet-success" role="status">
+            Thank you! Your dance details have been submitted.
+          </p>
+        ) : (
+          <form className="sangeet-dance-form" onSubmit={handleSubmit}>
+            <label className="form-label">
+              Name
+              <input
+                className="form-control"
+                name="name"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+              />
+            </label>
+            <fieldset className="sangeet-options">
+              <legend className="form-label">Dance option(s)</legend>
+              {["Solo Dance", "Couple Dance", "Group Dance"].map((option) => (
+                <label className="sangeet-option" key={option}>
+                  <input
+                    type="checkbox"
+                    checked={danceOptions.includes(option)}
+                    onChange={() => toggleOption(option)}
+                  />
+                  {option}
+                </label>
+              ))}
+            </fieldset>
+            <label className="form-label">
+              Preferred songs
+              <input
+                className="form-control"
+                name="preferredSongs"
+                value={preferredSongs}
+                onChange={(e) => setPreferredSongs(e.target.value)}
+                placeholder="Song name(s)"
+              />
+            </label>
+            <button
+              className="save-date-button w-full rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-[#fff9ef] disabled:opacity-70"
+              type="submit"
+              disabled={isLoading}
+            >
+              {isLoading ? "Sending..." : "Submit"}
+            </button>
+          </form>
+        ))}
+    </div>
+  );
+}
+
 function WeddingEventList({ events }: { events: WeddingEvent[] }) {
   return (
     <div className="event-timeline">
@@ -342,6 +442,7 @@ function WeddingEventList({ events }: { events: WeddingEvent[] }) {
                     </span>
                   </p>
                 )}
+                {event.name === "Sangeet" && <SangeetDanceForm />}
               </div>
             </div>
           </div>
@@ -388,60 +489,6 @@ export default function Home() {
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [couplePhotoDrag, setCouplePhotoDrag] =
     useState<CouplePhotoDrag | null>(null);
-  const [rsvpSent, setRsvpSent] = useState(false);
-
-  const [name, setName] = useState("");
-  const [numberOfPeople, setNumberOfPeople] = useState("undecided");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [isDance, setIsDance] = useState<boolean | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-
-  interface RsvpRequest {
-    name: string;
-    numberOfPeople: string;
-    phoneNumber: string;
-    isDance: boolean | null;
-  }
-
-  const handleRsvpSubmit: React.ComponentProps<"form">["onSubmit"] = async (
-    e,
-  ) => {
-    setIsLoading(true);
-    e?.preventDefault();
-    const requestBody: RsvpRequest = {
-      name: name,
-      numberOfPeople: numberOfPeople,
-      phoneNumber: phoneNumber,
-      isDance: isDance,
-    };
-
-    try {
-      const response = await fetch(
-        "https://greedily-passing-devotedly.ngrok-free.dev/api/sendMail",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(requestBody),
-        },
-      );
-
-      const result = await response.text();
-
-      if (!response.ok) {
-        throw new Error(result || "Something went wrong");
-      }
-
-      console.log("Success:", result);
-      setRsvpSent(true);
-    } catch (error) {
-      console.error("API Error:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
     if (!isOpen) return;
 
@@ -1085,131 +1132,6 @@ export default function Home() {
             </section>
 
             <SectionDivider />
-
-            <section
-              className="rsvp-section section-divider-after text-center"
-              id="rsvp"
-            >
-              <p className="section-kicker">Your presence is our present</p>
-
-              <h2 className="section-title section-display-heading font-script text-4xl text-[#70251f]">
-                Kindly RSVP
-              </h2>
-
-              <p className="mt-3 text-sm text-[#8a7163]">
-                Please share your details and join the celebrations.
-              </p>
-
-              {rsvpSent ? (
-                <div className="rsvp-confirmation mx-auto p-4" role="status">
-                  <p className="font-script text-2xl text-[#60463f]">
-                    Thank you for responding!
-                  </p>
-                  <p className="mt-2 text-xs text-[#80695a]">
-                    Your RSVP has been submitted successfully.
-                  </p>
-                  <button
-                    type="button"
-                    className="mt-3 text-xs underline"
-                    onClick={() => setRsvpSent(false)}
-                  >
-                    Edit response
-                  </button>
-                </div>
-              ) : (
-                <form
-                  className="rsvp-form mx-auto grid w-full max-w-md grid-cols-2 gap-2 text-left"
-                  onSubmit={handleRsvpSubmit}
-                >
-                  <label className="form-label col-span-2">
-                    Your name
-                    <input
-                      className="form-control"
-                      name="name"
-                      autoComplete="name"
-                      required
-                      placeholder="Name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                    />
-                  </label>
-
-                  <label className="form-label">
-                    Number of guests
-                    <select
-                      className="form-control"
-                      name="numberOfPeople"
-                      value={numberOfPeople}
-                      onChange={(e) => setNumberOfPeople(e.target.value)}
-                      required
-                    >
-                      <option value="undecided">Not decided</option>
-                      {Array.from({ length: 6 }, (_, index) => {
-                        const count = index + 1;
-                        return (
-                          <option key={count} value={count}>
-                            {count}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </label>
-
-                  <label className="form-label">
-                    Phone number
-                    <input
-                      className="form-control"
-                      name="phoneNumber"
-                      type="tel"
-                      autoComplete="tel"
-                      inputMode="tel"
-                      required
-                      placeholder="Phone number"
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
-                    />
-                  </label>
-
-                  <label className="form-label col-span-2">
-                    Would you like to dance at the Sangeet?
-                    <select
-                      className="form-control"
-                      name="isDance"
-                      value={isDance === null ? "" : String(isDance)}
-                      onChange={(e) =>
-                        setIsDance(
-                          e.target.value === ""
-                            ? null
-                            : e.target.value === "true",
-                        )
-                      }
-                      required
-                    >
-                      <option value="" disabled>
-                        Choose an option
-                      </option>
-                      <option value="true">Yes, I'd love to!</option>
-                      <option value="false">No, thank you</option>
-                    </select>
-                  </label>
-
-                  <button
-                    className="save-date-button col-span-2 w-full rounded-full px-6 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#fff9ef] disabled:cursor-not-allowed disabled:opacity-70"
-                    type="submit"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? (
-                      <span className="flex items-center justify-center gap-2">
-                        <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#fff9ef] border-t-transparent" />
-                        Sending...
-                      </span>
-                    ) : (
-                      "Send RSVP"
-                    )}
-                  </button>
-                </form>
-              )}
-            </section>
           </div>
         </>
       ) : isLandingVideoLoaded && !hasLandingVideoStarted ? (
