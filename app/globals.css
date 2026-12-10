@@ -380,9 +380,10 @@ body {
 
 .invitation-message .section-title {
   margin-top: clamp(0.25rem, 1vh, 0.6rem);
-  font-size: clamp(1.5rem, 4vh, 1.875rem);
-  font-family: "Great Vibes", cursive;
-  font-weight: 400;
+  font-size: 5rem;
+  font-family:
+    "Apple Chancery", "Lucida Calligraphy", "URW Chancery L", cursive;
+  font-weight: 800;
 }
 
 .invitation-copy {
@@ -494,15 +495,17 @@ body {
 
 .section-kicker {
   color: #9a5d38;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.32em;
+  font-weight: 500;
   text-transform: uppercase;
 }
 
 .section-title {
   margin-top: 0.8rem;
   color: #70251f;
-  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-family:
+    "Apple Chancery", "Lucida Calligraphy", "URW Chancery L", cursive;
   font-size: 1.875rem;
   font-style: italic;
   font-weight: 700;
@@ -511,12 +514,12 @@ body {
 
 .invitation-scroll .section-display-heading {
   color: #70251f;
-  font-size: 3rem;
-  font-weight: 300;
+  font-size: 3.2rem;
+  font-weight: 550;
 }
 
 .intro-section .section-display-heading {
-  font-size: 1.875rem;
+  font-size: 2rem;
 }
 
 .date-scratch-slot {
@@ -821,6 +824,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 0.75rem;
+  font-weight: 600;
 }
 
 .event-illustration {
@@ -863,8 +867,6 @@ body {
   align-items: flex-start;
   gap: 0.4rem;
   color: #6f5143;
-  font-size: clamp(0.9rem, 1.8vh, 1rem);
-  font-weight: 500;
   line-height: 1.35;
   opacity: 1;
   overflow-wrap: anywhere;
@@ -877,7 +879,7 @@ body {
   background: rgba(255, 244, 226, 0.85);
   padding: 0.45rem 0.75rem;
   color: #70251f;
-  font-weight: 600;
+  font-weight: 540;
 }
 
 .event-detail-icon {
@@ -969,6 +971,8 @@ body {
 
 .venue-name {
   line-height: 1.15;
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-weight: 600;
 }
 
 .venue-name span {
@@ -978,9 +982,10 @@ body {
 .venue-address {
   margin-top: 0.5rem;
   color: #765e50;
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-style: normal;
   line-height: 1.5;
+  font-weight: 500;
 }
 
 .venue-map-link {

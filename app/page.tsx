@@ -227,7 +227,7 @@ function ScratchDate({
       </div>
       {!revealed && (
         <button
-          className="scratch-fallback mt-3 text-sm underline underline-offset-4"
+          className="scratch-fallback mt-3 text-sm border px-3 py-1 rounded-md"
           type="button"
           onClick={onReveal}
         >
@@ -306,7 +306,7 @@ function WeddingEventList({ events }: { events: WeddingEvent[] }) {
               </div>
               <p className="event-note">{event.note}</p>
               <div className="event-details">
-                <p className="event-detail text-xs scroll-reveal">
+                <p className="event-detail scroll-reveal">
                   <svg
                     aria-hidden="true"
                     className="event-detail-icon"
@@ -324,7 +324,7 @@ function WeddingEventList({ events }: { events: WeddingEvent[] }) {
                   </span>
                 </p>
                 {event.time && (
-                  <p className="event-detail event-time text-xs scroll-reveal">
+                  <p className="event-detail event-time scroll-reveal">
                     <svg
                       aria-hidden="true"
                       className="event-detail-icon"
@@ -379,7 +379,7 @@ export default function Home() {
   const activePhotoIndexRef = useRef(0);
   const couplePhotoPinnedRef = useRef(false);
   const photoTransitioningRef = useRef(false);
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
   const [isLandingVideoLoaded, setIsLandingVideoLoaded] = useState(false);
   const [hasLandingVideoStarted, setHasLandingVideoStarted] = useState(false);
   const [curtainsVisible, setCurtainsVisible] = useState(false);
@@ -899,7 +899,7 @@ export default function Home() {
               className="story-section intro-section section-divider-before text-center"
               id="couple"
             >
-              <h1 className="intro-sequence-header section-display-heading font-script text-3xl font-[300] italic text-[#70251f] mb-4">
+              <h1 className="intro-sequence-header section-display-heading section-title mb-4">
                 We&apos;re getting married!
               </h1>
               <figure className="intro-sequence-photo mb-5">
@@ -947,7 +947,7 @@ export default function Home() {
                   <p className="section-kicker scroll-reveal">
                     With joyful hearts
                   </p>
-                  <h2 className="section-title section-display-heading scroll-reveal font-script text-5xl font-[300] text-[#70251f]">
+                  <h2 className="section-title section-display-heading scroll-reveal">
                     You&apos;re Invited
                   </h2>
                   <p className="invitation-copy scroll-reveal">
@@ -964,7 +964,7 @@ export default function Home() {
                   }`}
                   id="date"
                 >
-                  <h2 className="section-title section-display-heading scroll-reveal font-script text-2xl text-[#70251f]">
+                  <h2 className="section-title section-display-heading scroll-reveal">
                     Save the Date
                   </h2>
                   <div className="date-scratch-slot">
@@ -1006,10 +1006,10 @@ export default function Home() {
               id="venue"
             >
               <div className="event-section-heading w-full text-center">
-                <p className="section-kicker scroll-reveal">
+                <p className="section-kicker scroll-reveal font-bold">
                   Find your way to us
                 </p>
-                <h2 className="section-title section-display-heading mb-2 scroll-reveal font-[300] text-5xl text-[#70251f]">
+                <h2 className="section-title section-display-heading mb-2 scroll-reveal">
                   Venue
                 </h2>
               </div>
