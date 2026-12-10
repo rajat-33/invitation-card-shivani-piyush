@@ -225,6 +225,7 @@ body {
   background: transparent;
   border-radius: 1.5rem;
   padding: clamp(0.5rem, 3vh, 2rem) clamp(1.25rem, 7vw, 5rem);
+  margin-bottom: 5rem;
 }
 
 .rsvp-section {

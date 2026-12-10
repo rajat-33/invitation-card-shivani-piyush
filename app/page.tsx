@@ -282,6 +282,7 @@ function SangeetDanceForm() {
   const [preferredSongs, setPreferredSongs] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [danceOptionError, setDanceOptionError] = useState("");
 
   const toggleOption = (option: string) => {
     setDanceOptions((current) =>
@@ -289,10 +290,16 @@ function SangeetDanceForm() {
         ? current.filter((item) => item !== option)
         : [...current, option],
     );
+    setDanceOptionError("");
   };
 
   const handleSubmit: React.ComponentProps<"form">["onSubmit"] = async (e) => {
     e.preventDefault();
+    if (danceOptions.length === 0) {
+      setDanceOptionError("Please select at least one dance option.");
+      return;
+    }
+    setDanceOptionError("");
     setIsLoading(true);
     try {
       const response = await fetch(
@@ -357,6 +364,11 @@ function SangeetDanceForm() {
                 </label>
               ))}
             </fieldset>
+            {danceOptionError && (
+              <p className="text-sm text-red-700" role="alert">
+                {danceOptionError}
+              </p>
+            )}
             <label className="form-label">
               Preferred songs
               <input
@@ -480,7 +492,7 @@ export default function Home() {
   const activePhotoIndexRef = useRef(0);
   const couplePhotoPinnedRef = useRef(false);
   const photoTransitioningRef = useRef(false);
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
   const [isLandingVideoLoaded, setIsLandingVideoLoaded] = useState(false);
   const [hasLandingVideoStarted, setHasLandingVideoStarted] = useState(false);
   const [curtainsVisible, setCurtainsVisible] = useState(false);
