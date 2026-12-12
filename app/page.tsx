@@ -403,7 +403,7 @@ function WeddingEventList({ events }: { events: WeddingEvent[] }) {
               {event.name}
             </h4>
             <div className="event-media-row mt-1">
-              <div className="event-illustration relative h-[50vh] w-[70vw] shrink-0 overflow-hidden rounded-lg border border-[#c89543]/60 shadow-sm">
+              <div className="event-illustration relative h-[55vh] w-[75vw] sm:w-[270px] shrink-0 overflow-hidden rounded-lg border border-[#c89543]/60 shadow-sm">
                 <Image
                   src={event.imgLink}
                   alt={
@@ -962,7 +962,7 @@ export default function Home() {
                 We&apos;re getting married!
               </h1>
               <figure className="intro-sequence-photo mb-5">
-                <div className="relative h-[30vh] w-[65vw] overflow-hidden">
+                <div className="relative h-[230px] w-[230px]">
                   <Image
                     src="/assets/coupleLogo.png"
                     alt="Shivani and Piyush"
@@ -1072,7 +1072,7 @@ export default function Home() {
                   Venue
                 </h2>
               </div>
-              <div className="venue-list mx-auto grid w-full max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
+              <div className="venue-list mx-auto grid w-full gap-6">
                 {weddingVenues.map((venue) => (
                   <article
                     className="venue-card flex flex-col p-5 text-left sm:p-6"

@@ -479,7 +479,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .intro-sequence-header,
-  .intro-sequence-photo,
   .intro-sequence-shivani,
   .intro-sequence-shivani-family,
   .intro-sequence-ampersand,
@@ -554,15 +553,15 @@ body {
   margin-top: clamp(0.25rem, 1vh, 0.65rem);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (max-width: 400px) {
   .invitation-date-layout {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     gap: clamp(1.5rem, 4vw, 4rem);
   }
 
-  .invitation-message .section-title {
+  /* .invitation-message .section-title {
     font-size: clamp(1.875rem, 3vw, 2.5rem);
-  }
+  } */
 
   .invitation-copy {
     font-size: clamp(1rem, 1.4vw, 1.15rem);
@@ -578,7 +577,7 @@ body {
   }
 }
 
-@media (max-height: 700px) and (max-width: 767px) {
+@media (max-height: 700px) and (max-width: 400px) {
   .invitation-date-section {
     padding-block: 0.25rem;
     padding-top: 4rem;
@@ -586,12 +585,6 @@ body {
 
   .invitation-date-layout {
     gap: 0.35rem;
-  }
-
-  .invitation-message .section-title,
-  .date-section > .section-title {
-    margin-top: 0.15rem;
-    font-size: 1.4rem;
   }
 
   .invitation-copy {
@@ -1070,7 +1063,7 @@ body {
   margin-top: clamp(0.4rem, 1vh, 0.75rem);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 400px) {
   .story-section#rsvp select.form-control,
   .story-section#rsvp select.form-control option {
     font-size: 0.72rem;
@@ -1137,7 +1130,7 @@ body {
   box-shadow: 0 0 0 3px rgba(141, 118, 95, 0.13);
 }
 
-@media (max-height: 500px) {
+@media (max-height: 500px) and (max-width: 400px) {
   .story-section {
     padding-block: 0.25rem;
   }
@@ -1241,7 +1234,7 @@ body {
   }
 }
 
-@media (max-height: 400px) {
+@media (max-height: 400px) and (max-width: 400px) {
   .story-section > * {
     zoom: 0.75;
   }
@@ -1251,7 +1244,7 @@ body {
   }
 }
 
-@media (min-width: 640px) {
+@media (min-width: 640px) and (max-width: 400px) {
   body,
   body * {
     font-family: "Great Vibes", cursive !important;
@@ -1388,4 +1381,22 @@ body {
   color: #70594d;
   font-size: 0.8rem;
   text-align: center;
+}
+
+/* Keep the mobile layout centered on wider screens without changing its height. */
+@media (min-width: 401px) {
+  body {
+    width: 100%;
+    max-width: 400px;
+    margin-inline: auto;
+  }
+
+  .landing-page {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .landing-video {
+    width: 100%;
+  }
 }
